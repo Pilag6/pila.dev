@@ -247,6 +247,33 @@ b{color:var(--ink);font-weight:600}
 .stair .k{font-family:var(--mono);font-size:12px;color:var(--mint);letter-spacing:.12em}
 .stair h3{font-family:var(--serif);font-weight:400;font-size:23px;margin:10px 0 8px}
 .stair p{font-size:14px;color:var(--mute);line-height:1.5}
+/* stairs steps: each stage rises like a commit landing, then fills with a contribution-style grid */
+.stairs .stair{position:relative;overflow:hidden;clip-path:inset(0 0 0 0);transition:clip-path .6s cubic-bezier(.16,1,.3,1)}
+.stairs .stair:not(.on){clip-path:inset(100% 0 0 0)}
+.stairs .stair::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-color:rgba(76,224,192,var(--lvl,.08));
+  background-image:linear-gradient(90deg,var(--s1) 3px,transparent 3px),linear-gradient(var(--s1) 3px,transparent 3px);
+  background-size:13px 13px;background-position:-1px bottom;
+  -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 45%,transparent 85%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 45%,transparent 85%);
+  clip-path:inset(100% 0 0 0);transition:clip-path .9s .45s steps(12,end)}
+.stairs .stair.on::before{clip-path:inset(0 0 0 0)}
+.stairs .stair>*{position:relative;transition:opacity .4s .35s}
+.stairs .stair:not(.on)>*{opacity:0;transition-delay:0s}
+.stairs .stair.cur .k::after{content:"_";margin-left:2px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* generic in-slide reveal step */
+.step{transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.step:not(.on){opacity:0;transform:translateY(10px)}
+.q.step.on:not(.cur){opacity:.5}
+.q.step.on{transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1)}
+/* closing quote: phrases enter one by one, each verb lights up */
+.quote .ph{display:inline-block}
+.quote .v{font-weight:inherit;color:inherit;transition:color .5s .35s}
+.quote .ph.on .v{color:var(--mint)}
+/* plan: the big change enters highlighted */
+.vs .card.big{transition:opacity .45s .15s,transform .45s .15s cubic-bezier(.2,.7,.2,1),box-shadow .6s .5s}
+.vs .card.big.on{box-shadow:0 0 0 1px var(--mintln),0 0 48px rgba(76,224,192,.14)}
+@media (prefers-reduced-motion: reduce){.quote .v,.vs .card.big,.stairs .stair,.stairs .stair::before,.stairs .stair>*{transition:none!important}.stairs .stair.cur .k::after{animation:none}}
 
 
 .effbig{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;color:var(--mint);margin:16px 0 12px;font-optical-sizing:none;font-variation-settings:"opsz" 36;white-space:nowrap}
@@ -333,6 +360,9 @@ b{color:var(--ink);font-weight:600}
 
 
 @media print{
+  .step,.q.step{opacity:1!important;transform:none!important}
+  .stairs .stair,.stairs .stair::before{clip-path:none!important}
+  .stairs .stair>*{opacity:1!important}
   .fork .state,.fork .lbl{opacity:1!important}
   .fork path{stroke-dashoffset:0!important}
   .fork .dot{display:none}
@@ -555,10 +585,10 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="03 · How I work · Plan">
   <div class="eyebrow r">Step 01 · Plan</div>
   <h2 class="h r">Like a hospital: the process<br>depends on the risk<span class="m">.</span></h2>
-  <div class="body"><div class="vs r">
+  <div class="body"><div class="vs r" data-steps="1">
     <div class="card"><div class="label">Small change</div><h3>Done directly</h3><p>Understood and low-risk. No extra agents, no paperwork. Minutes.</p></div>
-    <div class="x">vs</div>
-    <div class="card hl"><div class="label">Big change</div><h3>Planned first</h3><p>A written plan with the spec, split into small pieces a person can review.</p></div>
+    <div class="x step" data-step="1">vs</div>
+    <div class="card hl step big" data-step="1"><div class="label">Big change</div><h3>Planned first</h3><p>A written plan with the spec, split into small pieces a person can review.</p></div>
   </div>
   <div class="stat r" style="margin-top:40px"><span class="big">3× cheaper</span><p class="small" style="font-size:18px;white-space:nowrap;line-height:1.55">A three-line fix done directly instead of with a team of agents:<br><b style="font-weight:500">$0.34 down to $0.11</b>, and 4× faster. Same rigor.</p></div></div>
 </section>
@@ -567,13 +597,13 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="03 · How I work · Challenge">
   <div class="eyebrow r">Step 02 · Challenge</div>
   <h2 class="h md r">Before any code exists,<br>I try to break the plan<span class="m">.</span></h2>
-  <div class="body" style="margin-top:28px"><div class="g2" style="column-gap:56px;row-gap:0">
-    <div class="q r"><span class="n">01</span><div><h3>How could this fail?</h3><p>The agent argues against its own plan.</p></div></div>
-    <div class="q r"><span class="n">02</span><div><h3>What else could we do?</h3><p>One option means nothing was compared.</p></div></div>
-    <div class="q r"><span class="n">03</span><div><h3>Is it really that small?</h3><p>Touching shared data makes it big.</p></div></div>
-    <div class="q r"><span class="n">04</span><div><h3>Does it match what we asked?</h3><p>Plan and spec must say the same thing.</p></div></div>
+  <div class="body" style="margin-top:28px" data-steps="5"><div class="g2" style="column-gap:56px;row-gap:0">
+    <div class="q step" data-step="1"><span class="n">01</span><div><h3>How could this fail?</h3><p>The agent argues against its own plan.</p></div></div>
+    <div class="q step" data-step="2"><span class="n">02</span><div><h3>What else could we do?</h3><p>One option means nothing was compared.</p></div></div>
+    <div class="q step" data-step="3"><span class="n">03</span><div><h3>Is it really that small?</h3><p>Touching shared data makes it big.</p></div></div>
+    <div class="q step" data-step="4"><span class="n">04</span><div><h3>Does it match what we asked?</h3><p>Plan and spec must say the same thing.</p></div></div>
   </div>
-  <p class="sub r" style="margin-top:22px;font-size:19px">Only then do I approve it. <span style="color:var(--mint)">A plan is the cheapest thing to fix.</span></p></div>
+  <p class="sub step" data-step="5" style="margin-top:22px;font-size:19px">Only then do I approve it. <span style="color:var(--mint)">A plan is the cheapest thing to fix.</span></p></div>
 </section>
 
 <!-- 15 BUILD -->
@@ -764,12 +794,12 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="04 · Bringing it to a team">
   <div class="eyebrow r">04 · Bringing it to a team</div>
   <h2 class="h md r">A team can adopt this step by step,<br>earning trust at each stage<span class="m">.</span></h2>
-  <div class="body" style="justify-content:flex-end"><div class="stairs r">
-    <div class="stair" style="height:44%"><div class="k">01</div><h3>Read only</h3><p>Agents explore and propose. Zero risk.</p></div>
-    <div class="stair" style="height:58%"><div class="k">02</div><h3>Small tasks</h3><p>Fixes, with a person reviewing every piece.</p></div>
-    <div class="stair" style="height:72%"><div class="k">03</div><h3>Shared memory</h3><p>The team's decisions and rules in one place.</p></div>
-    <div class="stair" style="height:86%"><div class="k">04</div><h3>Full features</h3><p>Planned work, parallel agents, risk-based review.</p></div>
-    <div class="stair" style="height:100%;border-color:var(--mintln);background:linear-gradient(180deg,rgba(76,224,192,.07),var(--s1))"><div class="k">05</div><h3>Measure</h3><p>Cycle time, defects and cost, before and after. Decide with data.</p></div>
+  <div class="body" style="justify-content:flex-end"><div class="stairs r" data-steps="5">
+    <div class="stair" data-step="1" style="--lvl:.05;height:44%"><div class="k">01</div><h3>Read only</h3><p>Agents explore and propose. Zero risk.</p></div>
+    <div class="stair" data-step="2" style="--lvl:.08;height:58%"><div class="k">02</div><h3>Small tasks</h3><p>Fixes, with a person reviewing every piece.</p></div>
+    <div class="stair" data-step="3" style="--lvl:.11;height:72%"><div class="k">03</div><h3>Shared memory</h3><p>The team's decisions and rules in one place.</p></div>
+    <div class="stair" data-step="4" style="--lvl:.15;height:86%"><div class="k">04</div><h3>Full features</h3><p>Planned work, parallel agents, risk-based review.</p></div>
+    <div class="stair" data-step="5" style="--lvl:.2;height:100%;border-color:var(--mintln);background:linear-gradient(180deg,rgba(76,224,192,.07),var(--s1))"><div class="k">05</div><h3>Measure</h3><p>Cycle time, defects and cost, before and after. Decide with data.</p></div>
   </div></div>
 </section>
 
@@ -777,8 +807,8 @@ b{color:var(--ink);font-weight:600}
 <section class="slide center" data-sec="">
   <div class="chrome"><span class="brand">Ezequiel Gonzalez<i>.</i></span><span class="sec">Thank you</span></div>
   <div class="eyebrow r">In one sentence</div>
-  <p class="quote r" style="font-size:58px">Plan the problem. Challenge the plan.<br>Verify the result. <span class="m">Keep what we learned.</span></p>
-  <div class="r" style="margin-top:60px;display:flex;gap:48px;align-items:center">
+  <p class="quote r" style="font-size:58px" data-steps="4"><span class="ph step" data-step="0"><b class="v">Plan</b> the problem.</span> <span class="ph step" data-step="1"><b class="v">Challenge</b> the plan.</span><br><span class="ph step" data-step="2"><b class="v">Verify</b> the result.</span> <span class="ph step m" data-step="3">Keep what we learned.</span></p>
+  <div class="step" data-step="4" style="margin-top:60px;display:flex;gap:48px;align-items:center">
     <div style="font-family:var(--serif);font-size:34px">Questions?</div>
   </div>
 </section>
@@ -816,17 +846,20 @@ b{color:var(--ink);font-weight:600}
       var k=parseInt(el.dataset.step,10);
       el.classList.toggle('on',k<=n);el.classList.toggle('cur',k===n);
     });
+    if(s===slides[cur])updateNav();
   }
   function stepOf(s){return parseInt(s.dataset.step,10)||0;}
+  // › stays enabled on the last slide while it still has steps to reveal
+  function updateNav(){document.getElementById('nextBtn').disabled=cur===total-1&&stepOf(slides[cur])>=maxStep(slides[cur]);}
   function show(i,complete){
     cur=Math.max(0,Math.min(total-1,i));
     setStep(slides[cur],complete?maxStep(slides[cur]):0);
     slides.forEach(function(s,k){s.classList.toggle('active',k===cur);});
-    document.getElementById('progress').style.width=((cur+1)/total*100)+'%';document.getElementById('prevBtn').disabled=cur===0;document.getElementById('nextBtn').disabled=cur===total-1;
+    document.getElementById('progress').style.width=((cur+1)/total*100)+'%';document.getElementById('prevBtn').disabled=cur===0;updateNav();
     try{if(location.protocol!=='file:'&&history.replaceState)history.replaceState(null,'','#'+(cur+1));}catch(err){}
   }
-  function next(){var s=slides[cur];if(stepOf(s)<maxStep(s))setStep(s,stepOf(s)+1);else show(cur+1);}
-  function prev(){var s=slides[cur];if(stepOf(s)>0&&!reduceMotion)setStep(s,stepOf(s)-1);else show(cur-1,true);}
+  function next(){var s=slides[cur];if(stepOf(s)<maxStep(s))setStep(s,stepOf(s)+1);else if(cur<total-1)show(cur+1);}
+  function prev(){var s=slides[cur];if(stepOf(s)>0&&!reduceMotion)setStep(s,stepOf(s)-1);else if(cur>0)show(cur-1,true);}
   addEventListener('keydown',function(e){
     var k=e.key;
     if(['ArrowRight','PageDown',' ','Enter'].indexOf(k)>-1){e.preventDefault();next();}
