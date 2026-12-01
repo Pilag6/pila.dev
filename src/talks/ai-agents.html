@@ -253,10 +253,7 @@ b{color:var(--ink);font-weight:600}
 
 /* ---------- presenter UI ---------- */
 #progress{position:fixed;left:0;bottom:0;height:2px;background:var(--mint);transition:width .35s ease;z-index:20}
-#notes{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(900px,92vw);background:rgba(17,17,19,.96);border:1px solid var(--line2);border-radius:14px;padding:18px 22px;font-size:16px;line-height:1.55;color:var(--ink2);display:none;z-index:30;backdrop-filter:blur(6px)}
-#notes .lb{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mint);margin-bottom:6px}
 #hint{position:fixed;left:18px;bottom:12px;font-family:var(--mono);font-size:12px;color:var(--dim);z-index:20;transition:opacity .6s}
-.note{display:none}
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;z-index:25;opacity:.35;transition:opacity .25s}
 #nav:hover,#nav:focus-within{opacity:1}
 #nav button{width:44px;height:44px;border-radius:50%;border:1px solid #2e2e33;background:rgba(17,17,19,.9);color:#fff3ee;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s,background .2s}
@@ -278,7 +275,7 @@ b{color:var(--ink);font-weight:600}
   #stage{transform:none!important}
   .slide{display:flex!important;position:relative;page-break-after:always;width:1280px;height:720px}
   .slide.active .r{animation:none}
-  #progress,#notes,#hint{display:none!important}
+  #progress,#hint{display:none!important}
   @page{size:1280px 720px;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -314,7 +311,6 @@ b{color:var(--ink);font-weight:600}
     <div style="width:1px;height:40px;background:var(--line2)"></div>
     <div><div class="label mute">Role</div><div style="font-size:20px;margin-top:6px">Senior / Lead Frontend Engineer</div></div>
   </div>
-  <div class="note">Thank them for adapting the format. Set the frame: this is about how I lead engineering work with AI, not a tool demo. About 30 seconds.</div>
 </section>
 
 <!-- 02 AGENDA -->
@@ -327,7 +323,6 @@ b{color:var(--ink);font-weight:600}
     <div class="it"><span class="n">03</span><span class="t">How I work</span><span class="d">One request, from idea to shipped</span></div>
     <div class="it"><span class="n">04</span><span class="t">Bringing it to a team</span><span class="d">A safe, step-by-step adoption</span></div>
   </div>
-  <div class="note">Adjust the duration once you know the slot. Invite questions at any point.</div>
 </section>
 
 <!-- 03 CHALLENGE -->
@@ -339,7 +334,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card r"><div class="icon"><svg><use href="#i-shuffle"/></svg></div><h3>It improvises the process</h3><p>Same effort for a typo and for a risky change. Sometimes too much, sometimes too little.</p></div>
     <div class="card r"><div class="icon"><svg><use href="#i-check"/></svg></div><h3>It says "done" without proof</h3><p>A confident answer is not evidence. Without checks, right and wrong look the same.</p></div>
   </div></div>
-  <div class="note">Everyone recognises these. The point: raw talent is not the problem; structure is.</div>
 </section>
 
 <!-- 04 BELIEF -->
@@ -347,7 +341,6 @@ b{color:var(--ink);font-weight:600}
   <div class="eyebrow r">My core belief</div>
   <p class="quote r">The model matters less than <span class="m">the system you build around it.</span></p>
   <p class="sub r" style="margin-top:36px">Models change every few months. A good system keeps working when they do.</p>
-  <div class="note">Pause here. This is the thesis of the whole talk.</div>
 </section>
 
 <!-- 05 DIVIDER TOOLS -->
@@ -368,7 +361,6 @@ b{color:var(--ink);font-weight:600}
     <div class="layer base r"><div class="icon"><svg><use href="#i-cpu"/></svg></div><p>On top of any AI model or agent: Claude Code, Codex, Cursor, Copilot and more. The model can change; the system stays.</p></div>
   </div></div>
   <div class="credit">Open source · Gentleman Programming</div>
-  <div class="note">Be clear from the start: the base is open source by Gentleman Programming. My part is how I configure, combine and use it.</div>
 </section>
 
 <!-- 07 ENGRAM -->
@@ -389,7 +381,6 @@ b{color:var(--ink);font-weight:600}
     </div>
   </div></div>
   <div class="credit">Local-first · shareable across the organization</div>
-  <div class="note">The example entries are illustrative. Under the hood: a single program with a local database that any agent can use.</div>
 </section>
 
 <!-- 08 GENTLE AI -->
@@ -401,7 +392,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card r"><div class="label">How work is checked</div><h3>Every change comes with evidence</h3><p>Each change is reviewed before it is accepted, and the review is as deep as the risk of the change.</p></div>
   </div>
   <div class="chips r" style="margin-top:28px"><span class="chip">Works with 17 AI agents</span><span class="chip">Blocks access to passwords and secrets</span><span class="chip">Open source</span></div></div>
-  <div class="note">Technical names if asked: ODD (Organic-Driven Development) for the workflow, RDD for the review.</div>
 </section>
 
 <!-- 09 GENTLE SHELL -->
@@ -427,7 +417,6 @@ b{color:var(--ink);font-weight:600}
     </ul>
   </div></div>
   <div class="credit">Illustrative view</div>
-  <div class="note">The mock is illustrative, not a screenshot. If there is time, show the real thing live after the slides.</div>
 </section>
 
 <!-- 10 DIVIDER HOW I WORK -->
@@ -453,7 +442,6 @@ b{color:var(--ink);font-weight:600}
     <div class="sp-sizes r"><span class="label">ODD sizes every task by</span><span class="chip">Understanding</span><span class="chip">Risk</span><span class="chip">Resumability</span></div>
   </div>
   <div class="credit">ODD is Gentle AI's only workflow since v4.0</div>
-  <div class="note">Payoff of the email: "In my email I mentioned something called ODD, and I didn't explain it on purpose. Here it is." Understanding: how well do we know the problem? Risk: what happens if it goes wrong? Resumability: can we pick it up from the diff alone?</div>
 </section>
 
 <!-- 11 JOURNEY -->
@@ -467,7 +455,6 @@ b{color:var(--ink);font-weight:600}
     <div class="node"><div class="o">04</div><h3>Verify</h3><p>Review with evidence, as deep as the risk.</p></div>
     <div class="node"><div class="o">05</div><h3>Remember</h3><p>Keep what we learned for next time.</p></div>
   </div></div>
-  <div class="note">This is the map for the rest of the talk. Each of the next slides zooms into one step.</div>
 </section>
 
 <!-- 12 PLAN -->
@@ -489,7 +476,6 @@ b{color:var(--ink);font-weight:600}
     </ul>
   </div></div>
   <div class="credit">Example spec, illustrative</div>
-  <div class="note">Key line: my job is to make the request so precise that the agents cannot misread it.</div>
 </section>
 
 <!-- 13 TRIAGE -->
@@ -502,7 +488,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card hl"><div class="label">Big change</div><h3>Planned first</h3><p>A written plan with the spec, split into small pieces a person can review.</p></div>
   </div>
   <div class="stat r" style="margin-top:40px"><span class="big">3× cheaper</span><p class="small" style="font-size:18px;white-space:nowrap;line-height:1.55">A three-line fix done directly instead of with a team of agents:<br><b style="font-weight:500">$0.34 down to $0.11</b>, and 4× faster. Same rigor.</p></div></div>
-  <div class="note">Nobody runs an MRI for a cold. Benchmark from the Gentle AI project: 335 s and $0.339 down to 77 s and $0.105.</div>
 </section>
 
 <!-- 14 CHALLENGE -->
@@ -516,7 +501,6 @@ b{color:var(--ink);font-weight:600}
     <div class="q r"><span class="n">04</span><div><h3>Does it match what we asked?</h3><p>Plan and spec must say the same thing.</p></div></div>
   </div>
   <p class="sub r" style="margin-top:22px;font-size:19px">Only then do I approve it. <span style="color:var(--mint)">A plan is the cheapest thing to fix.</span></p></div>
-  <div class="note">Until I approve, the agents can only read, never change the code.</div>
 </section>
 
 <!-- 15 BUILD -->
@@ -528,7 +512,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card r"><div class="icon"><svg><use href="#i-split"/></svg></div><h3>Parallel only when it pays</h3><p>Extra agents only for a clear reason, like two independent parts.</p></div>
     <div class="card r"><div class="icon"><svg><use href="#i-slices"/></svg></div><h3>Small, reviewable pieces</h3><p>About 400 lines each, so a person can actually review them.</p></div>
   </div></div>
-  <div class="note">The four valid reasons for extra agents: exploring a big codebase, independent parallel work, a fresh context for a long task, or an independent check of a risky change.</div>
 </section>
 
 <!-- 16 GENTLE DESIGN -->
@@ -576,7 +559,6 @@ b{color:var(--ink);font-weight:600}
     </ol>
   </div></div>
   <div class="credit">Gentle Design · illustrative view</div>
-  <div class="note">Problem it solves: the gap between the mockup and what ships. Commands if asked: /gentle:design &lt;brief&gt; creates the directions, sync captures our design tokens, implement hands an artboard to the agents, tracked as an ODD feature.</div>
 </section>
 
 <!-- 17 FROZEN -->
@@ -591,7 +573,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card hl"><div class="icon"><svg><use href="#i-ship"/></svg></div><h3>Ship</h3><p>The same version goes out. Any later edit gets its own review.</p></div>
   </div>
   <p class="sub r" style="font-size:20px;margin-top:34px">Like a contract: <b>you sign the version you read</b>, not one that changed while you were reading.</p></div>
-  <div class="note">Technical term if asked: review on a frozen candidate.</div>
 </section>
 
 <!-- 18 DEPTH -->
@@ -612,7 +593,6 @@ b{color:var(--ink);font-weight:600}
     </div>
   </div>
   <p class="sub r" style="font-size:18px;margin-top:24px">The full review only runs where it matters, so <b>low-risk changes do not pay for it</b> in time or tokens.</p></div>
-  <div class="note">The four questions are the 4R review lenses. High risk means data, security, payments, or code other teams depend on.</div>
 </section>
 
 <!-- 19 REMEMBER -->
@@ -662,7 +642,6 @@ b{color:var(--ink);font-weight:600}
       <div class="kept"><div class="n">Chat transcripts</div><div class="n">Routine progress updates</div></div>
     </div>
   </div></div>
-  <div class="note">Each session also ends with a short handoff: goal, findings, work done, next steps. Anyone, person or agent, can continue from there.</div>
 </section>
 
 <!-- 20 CONTROL -->
@@ -680,7 +659,6 @@ b{color:var(--ink);font-weight:600}
     <div class="card r"><div class="label">Final say is human</div><p style="margin-top:10px;color:var(--ink2)">Publishing and releasing are never automatic. I decide.</p></div>
     <div class="card r"><div class="label">Safety by default</div><p style="margin-top:10px;color:var(--ink2)">Anything destructive asks first. Secrets are off limits.</p></div>
   </div></div>
-  <div class="note">The next step is decided by a program reading the actual state, not by a model guessing. That is what makes it predictable.</div>
 </section>
 
 <!-- 20b EFFICIENCY -->
@@ -695,7 +673,6 @@ b{color:var(--ink);font-weight:600}
   </div>
   <div class="proof r"><span class="label">And quality holds</span><span>A high-risk data migration was accepted on the <b>first review round</b>, with one independent verifier.</span></div></div>
   <div class="credit">Benchmarks published by the Gentle AI project</div>
-  <div class="note">Frame: the goal is not the cheapest agent run, it is no wasted effort. If you have your own numbers from these six months, mention them here; they are more convincing than the project's benchmarks.</div>
 </section>
 
 <!-- 21 TEAM -->
@@ -709,7 +686,6 @@ b{color:var(--ink);font-weight:600}
     <div class="stair" style="height:86%"><div class="k">04</div><h3>Full features</h3><p>Planned work, parallel agents, risk-based review.</p></div>
     <div class="stair" style="height:100%;border-color:var(--mintln);background:linear-gradient(180deg,rgba(76,224,192,.07),var(--s1))"><div class="k">05</div><h3>Measure</h3><p>Cycle time, defects and cost, before and after. Decide with data.</p></div>
   </div></div>
-  <div class="note">Each stage only starts when the previous one has proven itself. No big-bang rollout.</div>
 </section>
 
 <!-- 22 CLOSE -->
@@ -720,21 +696,19 @@ b{color:var(--ink);font-weight:600}
   <div class="r" style="margin-top:60px;display:flex;gap:48px;align-items:center">
     <div style="font-family:var(--serif);font-size:34px">Questions?</div>
   </div>
-  <div class="note">Offer a live demo of the real setup if there is time left.</div>
 </section>
 
 </div></div>
 
 <div id="progress"></div>
-<div id="notes"><div class="lb">SPEAKER NOTES</div><div id="ntxt"></div></div>
 <div id="nav"><button id="prevBtn" type="button" aria-label="Previous slide">&#8249;</button><button id="nextBtn" type="button" aria-label="Next slide">&#8250;</button></div>
-<div id="hint">← → navigate · F fullscreen · N notes</div>
+<div id="hint">← → navigate · F fullscreen</div>
 <div id="cursor" aria-hidden="true"></div>
 
 <script>
 (function(){
   var slides=[].slice.call(document.querySelectorAll('.slide'));
-  var stage=document.getElementById('stage'),cur=0,total=slides.length,notesOn=false;
+  var stage=document.getElementById('stage'),cur=0,total=slides.length;
   slides.forEach(function(s,i){
     if(!s.querySelector('.chrome')){
       var c=document.createElement('div');c.className='chrome';
@@ -750,8 +724,6 @@ b{color:var(--ink);font-weight:600}
     cur=Math.max(0,Math.min(total-1,i));
     slides.forEach(function(s,k){s.classList.toggle('active',k===cur);});
     document.getElementById('progress').style.width=((cur+1)/total*100)+'%';document.getElementById('prevBtn').disabled=cur===0;document.getElementById('nextBtn').disabled=cur===total-1;
-    var n=slides[cur].querySelector('.note');
-    document.getElementById('ntxt').textContent=n?n.textContent:'';
     try{if(location.protocol!=='file:'&&history.replaceState)history.replaceState(null,'','#'+(cur+1));}catch(err){}
   }
   function next(){show(cur+1);} function prev(){show(cur-1);}
@@ -761,7 +733,6 @@ b{color:var(--ink);font-weight:600}
     else if(['ArrowLeft','PageUp','Backspace'].indexOf(k)>-1){e.preventDefault();prev();}
     else if(k==='Home')show(0); else if(k==='End')show(total-1);
     else if(k==='f'||k==='F'){try{if(!document.fullscreenElement){var q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(function(){});}else if(document.exitFullscreen){document.exitFullscreen();}}catch(err){}}
-    else if(k==='n'||k==='N'){notesOn=!notesOn;document.getElementById('notes').style.display=notesOn?'block':'none';}
   });
   var tx=null;
   addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
