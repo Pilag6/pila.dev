@@ -1,2580 +1,765 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Building software with AI agents · Ezequiel Gonzalez</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --bg: #0a0a0b;
-        --s1: #111113;
-        --s2: #16161a;
-        --line: #222226;
-        --line2: #2e2e33;
-        --ink: #fff3ee;
-        --ink2: #d1d1d3;
-        --mute: #9a9aa3;
-        --dim: #5f5f67;
-        --mint: #4ce0c0;
-        --mint2: #3ba891;
-        --mintbg: rgba(76, 224, 192, 0.08);
-        --mintln: rgba(76, 224, 192, 0.35);
-        --serif: "Fraunces", "Newsreader", Georgia, "Times New Roman", serif;
-        --sans:
-          "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica,
-          Arial, sans-serif;
-        --mono:
-          "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas,
-          monospace;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      html,
-      body {
-        height: 100%;
-        background: #050506;
-        color: var(--ink);
-        font-family: var(--sans);
-        overflow: hidden;
-        -webkit-font-smoothing: antialiased;
-      }
-      #viewport {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      #stage {
-        width: 1280px;
-        height: 720px;
-        position: relative;
-        transform-origin: center;
-      }
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Building software with AI agents · Ezequiel Gonzalez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --s1:#111113; --s2:#16161a; --line:#222226; --line2:#2e2e33;
+  --ink:#fff3ee; --ink2:#d1d1d3; --mute:#9a9aa3; --dim:#5f5f67;
+  --mint:#4ce0c0; --mint2:#3ba891; --mintbg:rgba(76,224,192,.08); --mintln:rgba(76,224,192,.35);
+  --serif:"Fraunces","Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050506;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center}
 
-      /* ---------- slide frame ---------- */
-      .slide {
-        position: absolute;
-        inset: 0;
-        background: var(--bg);
-        display: none;
-        flex-direction: column;
-        padding: 96px 88px 80px;
-        overflow: hidden;
-      }
-      .slide.active {
-        display: flex;
-      }
-      .slide::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-          linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.025) 1px,
-            transparent 1px
-          );
-        background-size: 64px 64px;
-        mask-image: radial-gradient(
-          ellipse at 70% 40%,
-          #000 0%,
-          transparent 75%
-        );
-      }
-      .slide::after {
-        content: "";
-        position: absolute;
-        width: 520px;
-        height: 520px;
-        right: -200px;
-        bottom: -260px;
-        border-radius: 50%;
-        background: radial-gradient(
-          circle,
-          rgba(76, 224, 192, 0.1),
-          transparent 65%
-        );
-        pointer-events: none;
-      }
-      .slide > * {
-        position: relative;
-        z-index: 1;
-      }
-      .chrome {
-        position: absolute !important;
-        left: 88px;
-        right: 88px;
-        top: 34px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-family: var(--mono);
-        font-size: 13px;
-        letter-spacing: 0.04em;
-        color: var(--dim);
-      }
-      .chrome .brand {
-        color: var(--ink2);
-      }
-      .chrome .brand i,
-      .dot {
-        color: var(--mint);
-        font-style: normal;
-      }
-      .chrome .sec {
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-      }
-      .pageno {
-        position: absolute !important;
-        right: 88px;
-        bottom: 30px;
-        font-family: var(--mono);
-        font-size: 13px;
-        color: var(--dim);
-      }
-      .credit {
-        position: absolute !important;
-        left: 88px;
-        bottom: 30px;
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--dim);
-        letter-spacing: 0.04em;
-      }
+/* ---------- slide frame ---------- */
+.slide{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;padding:96px 88px 80px;overflow:hidden}
+.slide.active{display:flex}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 70% 40%,#000 0%,transparent 75%)}
+.slide::after{content:"";position:absolute;width:520px;height:520px;right:-200px;bottom:-260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(76,224,192,.10),transparent 65%);pointer-events:none}
+.slide > *{position:relative;z-index:1}
+.chrome{position:absolute!important;left:88px;right:88px;top:34px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--dim)}
+.chrome .brand{color:var(--ink2)}
+.chrome .brand i,.dot{color:var(--mint);font-style:normal}
+.chrome .sec{text-transform:uppercase;letter-spacing:.14em}
+.pageno{position:absolute!important;right:88px;bottom:30px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.credit{position:absolute!important;left:88px;bottom:30px;max-width:420px;font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em}
 
-      /* ---------- type ---------- */
-      .eyebrow {
-        font-family: var(--mono);
-        font-size: 14px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--mint);
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 22px;
-      }
-      .eyebrow::before {
-        content: "";
-        width: 32px;
-        height: 1px;
-        background: var(--mint);
-      }
-      .h {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 54px;
-        line-height: 1.08;
-        letter-spacing: -0.015em;
-        color: var(--ink);
-        max-width: 1040px;
-      }
-      .h .m {
-        color: var(--mint);
-      }
-      .h.xl {
-        font-size: 76px;
-        line-height: 1.02;
-      }
-      .h.md {
-        font-size: 46px;
-      }
-      .sub {
-        font-size: 22px;
-        line-height: 1.5;
-        color: var(--mute);
-        max-width: 860px;
-        margin-top: 22px;
-      }
-      .small {
-        font-size: 15px;
-        color: var(--mute);
-        line-height: 1.5;
-      }
-      .mono {
-        font-family: var(--mono);
-      }
-      b {
-        color: var(--ink);
-        font-weight: 600;
-      }
+/* ---------- type ---------- */
+.eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.eyebrow::before{content:"";width:32px;height:1px;background:var(--mint)}
+.h{font-family:var(--serif);font-weight:400;font-size:54px;line-height:1.08;letter-spacing:-.015em;color:var(--ink);max-width:1040px}
+.h .m{color:var(--mint)}
+.h.xl{font-size:76px;line-height:1.02}
+.h.md{font-size:46px}
+.sub{font-size:22px;line-height:1.5;color:var(--mute);max-width:860px;margin-top:22px}
+.small{font-size:15px;color:var(--mute);line-height:1.5}
+.mono{font-family:var(--mono)}
+b{color:var(--ink);font-weight:600}
 
-      /* ---------- layout ---------- */
-      .body {
-        margin-top: 44px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-      }
-      .row {
-        display: flex;
-        gap: 20px;
-      }
-      .g2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-      }
-      .g3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-      }
-      .g4 {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-      }
-      .g5 {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 14px;
-      }
-      .card {
-        background: var(--s1);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 26px 26px 28px;
-      }
-      .card h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 26px;
-        line-height: 1.15;
-        margin: 14px 0 10px;
-        color: var(--ink);
-      }
-      .card p {
-        font-size: 17px;
-        line-height: 1.5;
-        color: var(--mute);
-      }
-      .card.hl {
-        border-color: var(--mintln);
-        background: linear-gradient(
-          180deg,
-          rgba(76, 224, 192, 0.06),
-          var(--s1)
-        );
-      }
-      .label {
-        font-family: var(--mono);
-        font-size: 12px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--mint);
-      }
-      .label.mute {
-        color: var(--dim);
-      }
-      .icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        border: 1px solid var(--line2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--s2);
-      }
-      .icon svg {
-        width: 22px;
-        height: 22px;
-        stroke: var(--mint);
-        fill: none;
-        stroke-width: 1.6;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .chip {
-        font-family: var(--mono);
-        font-size: 13px;
-        color: var(--ink2);
-        padding: 8px 14px;
-        border: 1px solid var(--line2);
-        border-radius: 999px;
-        background: var(--s1);
-      }
-      .chip.on {
-        color: var(--bg);
-        background: var(--mint);
-        border-color: var(--mint);
-      }
-      .list {
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-      .list li {
-        display: grid;
-        grid-template-columns: 28px 1fr;
-        gap: 8px;
-        font-size: 20px;
-        line-height: 1.45;
-        color: var(--ink2);
-      }
-      .list li::before {
-        content: "→";
-        font-family: var(--mono);
-        color: var(--mint);
-        font-size: 18px;
-        line-height: 1.6;
-      }
-      .rule {
-        height: 1px;
-        background: var(--line);
-        margin: 28px 0;
-      }
+/* ---------- layout ---------- */
+.body{margin-top:44px;flex:1;display:flex;flex-direction:column}
+.row{display:flex;gap:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:26px 26px 28px}
+.card h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;margin:14px 0 10px;color:var(--ink)}
+.card p{font-size:17px;line-height:1.5;color:var(--mute)}
+.card.hl{border-color:var(--mintln);background:linear-gradient(180deg,rgba(76,224,192,.06),var(--s1))}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.label.mute{color:var(--dim)}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;background:var(--s2)}
+.icon svg{width:22px;height:22px;stroke:var(--mint);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-family:var(--mono);font-size:13px;color:var(--ink2);padding:8px 14px;border:1px solid var(--line2);border-radius:999px;background:var(--s1)}
+.chip.on{color:var(--bg);background:var(--mint);border-color:var(--mint)}
+.list{list-style:none;display:flex;flex-direction:column;gap:18px}
+.list li{display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:20px;line-height:1.45;color:var(--ink2)}
+.list li::before{content:"→";font-family:var(--mono);color:var(--mint);font-size:18px;line-height:1.6}
+.rule{height:1px;background:var(--line);margin:28px 0}
 
-      /* ---------- special slides ---------- */
-      .center {
-        justify-content: center;
-      }
-      .divider .num {
-        font-family: var(--serif);
-        font-weight: 300;
-        font-size: 220px;
-        line-height: 0.8;
-        color: transparent;
-        -webkit-text-stroke: 1px var(--line2);
-        position: absolute;
-        right: 80px;
-        bottom: 60px;
-      }
-      .divider .trans {
-        font-family: var(--mono);
-        font-size: 15px;
-        letter-spacing: 0.3em;
-        color: var(--mint);
-        margin-bottom: 26px;
-      }
-      .quote {
-        font-family: var(--serif);
-        font-weight: 300;
-        font-size: 64px;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-        max-width: 1050px;
-      }
-      .quote .m {
-        color: var(--mint);
-        font-style: italic;
-      }
+/* ---------- special slides ---------- */
+.center{justify-content:center}
+.divider .num{font-family:var(--serif);font-weight:300;font-size:220px;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--line2);position:absolute;right:80px;bottom:60px}
+.divider .trans{font-family:var(--mono);font-size:15px;letter-spacing:.3em;color:var(--mint);margin-bottom:26px}
+.quote{font-family:var(--serif);font-weight:300;font-size:64px;line-height:1.1;letter-spacing:-.02em;max-width:1050px}
+.quote .m{color:var(--mint);font-style:italic}
 
-      /* agenda */
-      .agenda {
-        display: flex;
-        flex-direction: column;
-        margin-top: 36px;
-      }
-      .agenda .it {
-        display: grid;
-        grid-template-columns: 110px 1fr 1fr;
-        align-items: baseline;
-        padding: 22px 0;
-        border-top: 1px solid var(--line);
-      }
-      .agenda .it:last-child {
-        border-bottom: 1px solid var(--line);
-      }
-      .agenda .n {
-        font-family: var(--mono);
-        color: var(--mint);
-        font-size: 15px;
-        letter-spacing: 0.1em;
-      }
-      .agenda .t {
-        font-family: var(--serif);
-        font-size: 32px;
-      }
-      .agenda .d {
-        font-size: 18px;
-        color: var(--mute);
-      }
+/* agenda */
+.agenda{display:flex;flex-direction:column;margin-top:36px}
+.agenda .it{display:grid;grid-template-columns:110px 1fr 1fr;align-items:baseline;padding:22px 0;border-top:1px solid var(--line)}
+.agenda .it:last-child{border-bottom:1px solid var(--line)}
+.agenda .n{font-family:var(--mono);color:var(--mint);font-size:15px;letter-spacing:.1em}
+.agenda .t{font-family:var(--serif);font-size:32px}
+.agenda .d{font-size:18px;color:var(--mute)}
 
-      /* layers */
-      .layers {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .layer {
-        display: grid;
-        grid-template-columns: 56px 210px 170px 1fr;
-        align-items: center;
-        gap: 18px;
-        padding: 18px 24px;
-        background: var(--s1);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-      }
-      .layer .nm {
-        font-family: var(--serif);
-        font-size: 26px;
-      }
-      .layer .an {
-        font-family: var(--mono);
-        font-size: 13px;
-        color: var(--mint);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .layer p {
-        font-size: 17px;
-        color: var(--mute);
-        line-height: 1.45;
-      }
-      .layer.base {
-        background: transparent;
-        border-style: dashed;
-        grid-template-columns: 56px 1fr;
-      }
-      .layer.base p {
-        color: var(--dim);
-      }
+/* layers */
+.layers{display:flex;flex-direction:column;gap:12px}
+.layer{display:grid;grid-template-columns:56px 210px 170px 1fr;align-items:center;gap:18px;padding:18px 24px;background:var(--s1);border:1px solid var(--line);border-radius:14px}
+.layer .nm{font-family:var(--serif);font-size:26px}
+.layer .an{font-family:var(--mono);font-size:13px;color:var(--mint);letter-spacing:.08em;text-transform:uppercase}
+.layer p{font-size:17px;color:var(--mute);line-height:1.45}
+.layer.base{background:transparent;border-style:dashed;grid-template-columns:56px 1fr}
+.layer.base p{color:var(--dim)}
 
-      /* app mock */
-      .mock {
-        background: #0d0d0f;
-        border: 1px solid var(--line2);
-        border-radius: 14px;
-        overflow: hidden;
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-      }
-      .mock .bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--line);
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--dim);
-      }
-      .mock .bar i {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: #2a2a2f;
-        display: inline-block;
-      }
-      .mock .bar span {
-        margin-left: 10px;
-      }
-      .mock .in {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        padding: 16px;
-      }
-      .agent {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px 14px;
-        background: var(--s1);
-      }
-      .agent .top {
-        display: flex;
-        justify-content: space-between;
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--ink2);
-      }
-      .agent .top em {
-        font-style: normal;
-        color: var(--mint);
-      }
-      .agent .st {
-        font-size: 13px;
-        color: var(--mute);
-        margin-top: 6px;
-      }
-      .agent .meter {
-        height: 4px;
-        background: var(--line);
-        border-radius: 2px;
-        margin-top: 10px;
-        overflow: hidden;
-      }
-      .agent .meter b {
-        display: block;
-        height: 100%;
-        background: var(--mint2);
-      }
-      .diff {
-        grid-column: 1 / -1;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-family: var(--mono);
-        font-size: 12px;
-        line-height: 1.8;
-        background: #0b0b0d;
-      }
-      .diff .a {
-        color: var(--mint);
-      }
-      .diff .r {
-        color: #e0787a;
-      }
-      .diff .c {
-        color: var(--dim);
-      }
-      .status {
-        grid-column: 1 / -1;
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--dim);
-      }
+/* app mock */
+.mock{background:#0d0d0f;border:1px solid var(--line2);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mock .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--dim)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:#2a2a2f;display:inline-block}
+.mock .bar span{margin-left:10px}
+.mock .in{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.agent{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--s1)}
+.agent .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.agent .top em{font-style:normal;color:var(--mint)}
+.agent .st{font-size:13px;color:var(--mute);margin-top:6px}
+.agent .meter{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.agent .meter b{display:block;height:100%;background:var(--mint2)}
+.diff{grid-column:1 / -1;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:12px;line-height:1.8;background:#0b0b0d}
+.diff .a{color:var(--mint)} .diff .r{color:#e0787a} .diff .c{color:var(--dim)}
+.status{grid-column:1 / -1;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--dim)}
 
-      /* journey */
-      .journey {
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 16px;
-        margin-top: 20px;
-      }
-      .journey::before {
-        content: "";
-        position: absolute;
-        left: 4%;
-        right: 4%;
-        top: 27px;
-        height: 1px;
-        background: linear-gradient(90deg, var(--mint2), var(--line2));
-      }
-      .node {
-        text-align: left;
-      }
-      .node .o {
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        border: 1px solid var(--mintln);
-        background: var(--bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: var(--mono);
-        font-size: 15px;
-        color: var(--mint);
-        margin-bottom: 22px;
-      }
-      .node h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 30px;
-        margin-bottom: 8px;
-      }
-      .node p {
-        font-size: 16px;
-        color: var(--mute);
-        line-height: 1.5;
-        padding-right: 10px;
-      }
+/* journey */
+.journey{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:20px}
+.journey::before{content:"";position:absolute;left:4%;right:4%;top:27px;height:1px;background:linear-gradient(90deg,var(--mint2),var(--line2))}
+.node{text-align:left}
+.node .o{width:56px;height:56px;border-radius:50%;border:1px solid var(--mintln);background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px;color:var(--mint);margin-bottom:22px}
+.node h3{font-family:var(--serif);font-weight:400;font-size:30px;margin-bottom:8px}
+.node p{font-size:16px;color:var(--mute);line-height:1.5;padding-right:10px}
 
-      /* spec mock */
-      .spec {
-        background: var(--s1);
-        border: 1px solid var(--line2);
-        border-radius: 16px;
-        padding: 26px 28px;
-      }
-      .spec .hd {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-      }
-      .spec .tt {
-        font-family: var(--serif);
-        font-size: 24px;
-      }
-      .spec .f {
-        display: grid;
-        grid-template-columns: 140px 1fr;
-        gap: 12px;
-        padding: 12px 0;
-        border-top: 1px solid var(--line);
-        font-size: 16px;
-        color: var(--ink2);
-        line-height: 1.45;
-      }
-      .spec .f span {
-        font-family: var(--mono);
-        font-size: 12px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--dim);
-        padding-top: 3px;
-      }
+/* spec mock */
+.spec{background:var(--s1);border:1px solid var(--line2);border-radius:16px;padding:26px 28px}
+.spec .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.spec .tt{font-family:var(--serif);font-size:24px}
+.spec .f{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px;color:var(--ink2);line-height:1.45}
+.spec .f span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:3px}
 
-      /* triage */
-      .vs {
-        display: grid;
-        grid-template-columns: 1fr 60px 1fr;
-        align-items: stretch;
-      }
-      .vs .x {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: var(--mono);
-        color: var(--dim);
-        font-size: 14px;
-      }
-      .stat {
-        display: flex;
-        align-items: center;
-        gap: 28px;
-      }
-      .stat .big {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 88px;
-        line-height: 1;
-        padding-bottom: 6px;
-        color: var(--mint);
-        font-optical-sizing: none;
-        font-variation-settings: "opsz" 36;
-        letter-spacing: -0.01em;
-        white-space: nowrap;
-      }
+/* triage */
+.vs{display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch}
+.vs .x{display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:var(--dim);font-size:14px}
+.stat{display:flex;align-items:center;gap:28px}
+.stat .big{font-family:var(--serif);font-weight:400;font-size:88px;line-height:1;padding-bottom:6px;color:var(--mint);font-optical-sizing:none;font-variation-settings:"opsz" 36;letter-spacing:-.01em;white-space:nowrap}
 
-      /* questions */
-      .q {
-        display: grid;
-        grid-template-columns: 64px 1fr;
-        gap: 18px;
-        align-items: start;
-        padding: 24px 0;
-        border-top: 1px solid var(--line);
-      }
-      .q .n {
-        font-family: var(--mono);
-        color: var(--mint);
-        font-size: 14px;
-        padding-top: 8px;
-      }
-      .q h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 30px;
-        line-height: 1.15;
-      }
-      .q p {
-        font-size: 17px;
-        color: var(--mute);
-        margin-top: 6px;
-      }
+/* questions */
+.q{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:start;padding:24px 0;border-top:1px solid var(--line)}
+.q .n{font-family:var(--mono);color:var(--mint);font-size:14px;padding-top:8px}
+.q h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15}
+.q p{font-size:17px;color:var(--mute);margin-top:6px}
 
-      /* flow strip */
-      .strip {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 0;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        overflow: hidden;
-      }
-      .strip .s {
-        padding: 24px 22px 26px;
-        border-right: 1px solid var(--line);
-        background: var(--s1);
-      }
-      .strip .s:last-child {
-        border-right: 0;
-      }
-      .strip .s.hl {
-        background: linear-gradient(
-          180deg,
-          rgba(76, 224, 192, 0.08),
-          var(--s1)
-        );
-      }
-      .strip .s .k {
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--mint);
-        letter-spacing: 0.12em;
-      }
-      .strip .s h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 24px;
-        margin: 12px 0 8px;
-        line-height: 1.15;
-      }
-      .strip .s p {
-        font-size: 15px;
-        color: var(--mute);
-        line-height: 1.5;
-      }
+/* flow strip */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.strip .s{padding:24px 22px 26px;border-right:1px solid var(--line);background:var(--s1)}
+.strip .s:last-child{border-right:0}
+.strip .s.hl{background:linear-gradient(180deg,rgba(76,224,192,.08),var(--s1))}
+.strip .s .k{font-family:var(--mono);font-size:12px;color:var(--mint);letter-spacing:.12em}
+.strip .s h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:12px 0 8px;line-height:1.15}
+.strip .s p{font-size:15px;color:var(--mute);line-height:1.5}
 
-      /* snapshot */
-      .snap {
-        display: grid;
-        grid-template-columns: 1fr 48px 1fr 48px 1fr;
-        align-items: center;
-      }
-      .snap .ar {
-        text-align: center;
-        font-family: var(--mono);
-        color: var(--mint);
-        font-size: 20px;
-      }
+/* snapshot */
+.snap{display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;align-items:center}
+.snap .ar{text-align:center;font-family:var(--mono);color:var(--mint);font-size:20px}
 
-      /* gauge */
-      .gauge {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .lv {
-        display: grid;
-        grid-template-columns: 120px 1fr;
-        gap: 18px;
-        align-items: center;
-        padding: 18px 22px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--s1);
-      }
-      .lv .nm {
-        font-family: var(--serif);
-        font-size: 22px;
-      }
-      .lv .bars {
-        display: flex;
-        gap: 6px;
-        margin-bottom: 8px;
-      }
-      .lv .bars i {
-        width: 34px;
-        height: 6px;
-        border-radius: 3px;
-        background: var(--line2);
-      }
-      .lv .bars i.on {
-        background: var(--mint);
-      }
-      .lv p {
-        font-size: 15px;
-        color: var(--mute);
-      }
-      .lens {
-        padding: 18px 20px;
-        border-left: 2px solid var(--mint);
-        background: var(--s1);
-        border-radius: 0 12px 12px 0;
-      }
-      .lens .t {
-        font-family: var(--serif);
-        font-size: 24px;
-      }
-      .lens .t small {
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--dim);
-        margin-left: 8px;
-        letter-spacing: 0.08em;
-      }
-      .lens p {
-        font-size: 16px;
-        color: var(--mute);
-        margin-top: 4px;
-      }
+/* gauge */
+.gauge{display:flex;flex-direction:column;gap:12px}
+.lv{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+.lv .nm{font-family:var(--serif);font-size:22px}
+.lv .bars{display:flex;gap:6px;margin-bottom:8px}
+.lv .bars i{width:34px;height:6px;border-radius:3px;background:var(--line2)}
+.lv .bars i.on{background:var(--mint)}
+.lv p{font-size:15px;color:var(--mute)}
+.lens{padding:18px 20px;border-left:2px solid var(--mint);background:var(--s1);border-radius:0 12px 12px 0}
+.lens .t{font-family:var(--serif);font-size:24px}
+.lens .t small{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:8px;letter-spacing:.08em}
+.lens p{font-size:16px;color:var(--mute);margin-top:4px}
 
-      /* states */
-      .states {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      .state {
-        font-family: var(--mono);
-        font-size: 15px;
-        padding: 14px 20px;
-        border-radius: 12px;
-        border: 1px solid var(--line2);
-        color: var(--ink2);
-        background: var(--s1);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .state i {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--dim);
-      }
-      .state.you {
-        border-color: var(--mint);
-        color: var(--ink);
-        background: var(--mintbg);
-      }
-      .state.you i {
-        background: var(--mint);
-        box-shadow: 0 0 12px var(--mint);
-      }
-      .sep {
-        color: var(--dim);
-        font-family: var(--mono);
-      }
+/* states */
+.states{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.state{font-family:var(--mono);font-size:15px;padding:14px 20px;border-radius:12px;border:1px solid var(--line2);color:var(--ink2);background:var(--s1);display:flex;align-items:center;gap:10px}
+.state i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.state.you{border-color:var(--mint);color:var(--ink);background:var(--mintbg)}
+.state.you i{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.sep{color:var(--dim);font-family:var(--mono)}
 
-      /* stairs */
-      .stairs {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 12px;
-        align-items: end;
-        height: 330px;
-      }
-      .stair {
-        background: var(--s1);
-        border: 1px solid var(--line);
-        border-radius: 14px 14px 0 0;
-        padding: 20px 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-      }
-      .stair .k {
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--mint);
-        letter-spacing: 0.12em;
-      }
-      .stair h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 23px;
-        margin: 10px 0 8px;
-      }
-      .stair p {
-        font-size: 14px;
-        color: var(--mute);
-        line-height: 1.5;
-      }
+/* stairs */
+.stairs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end;height:330px}
+.stair{background:var(--s1);border:1px solid var(--line);border-radius:14px 14px 0 0;padding:20px 18px;display:flex;flex-direction:column;justify-content:flex-start}
+.stair .k{font-family:var(--mono);font-size:12px;color:var(--mint);letter-spacing:.12em}
+.stair h3{font-family:var(--serif);font-weight:400;font-size:23px;margin:10px 0 8px}
+.stair p{font-size:14px;color:var(--mute);line-height:1.5}
 
-      .effbig {
-        font-family: var(--serif);
-        font-weight: 400;
-        font-size: 52px;
-        line-height: 1.05;
-        color: var(--mint);
-        margin: 16px 0 12px;
-        font-optical-sizing: none;
-        font-variation-settings: "opsz" 36;
-        white-space: nowrap;
-      }
-      .proof {
-        margin-top: 22px;
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        padding: 18px 24px;
-        border: 1px solid var(--mintln);
-        border-radius: 14px;
-        background: var(--mintbg);
-        font-size: 18px;
-        color: var(--ink2);
-      }
-      .proof .label {
-        white-space: nowrap;
-      }
-      /* memory loop */
-      .cycle {
-        width: 100%;
-        max-width: 640px;
-        display: block;
-        overflow: visible;
-      }
-      .loop {
-        display: grid;
-        grid-template-columns: 1fr 40px 1fr 40px 1fr;
-        align-items: center;
-      }
-      .loop .ar {
-        text-align: center;
-        color: var(--mint);
-        font-family: var(--mono);
-      }
-      .back {
-        margin-top: 14px;
-        text-align: center;
-        font-family: var(--mono);
-        font-size: 13px;
-        color: var(--dim);
-        letter-spacing: 0.06em;
-      }
-      .kept {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .kept div {
-        font-size: 17px;
-        color: var(--ink2);
-        display: flex;
-        gap: 12px;
-        align-items: center;
-      }
-      .kept .y::before {
-        content: "+";
-        font-family: var(--mono);
-        color: var(--mint);
-        width: 14px;
-      }
-      .kept .n {
-        color: var(--dim);
-      }
-      .kept .n::before {
-        content: "·";
-        font-family: var(--mono);
-        width: 14px;
-      }
 
-      /* reveal animation */
-      .slide.active .r {
-        animation: up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      }
-      .slide.active .r:nth-child(2) {
-        animation-delay: 0.06s;
-      }
-      .slide.active .r:nth-child(3) {
-        animation-delay: 0.12s;
-      }
-      .slide.active .r:nth-child(4) {
-        animation-delay: 0.18s;
-      }
-      .slide.active .r:nth-child(5) {
-        animation-delay: 0.24s;
-      }
-      .slide.active .r:nth-child(6) {
-        animation-delay: 0.3s;
-      }
-      @keyframes up {
-        from {
-          opacity: 0;
-          transform: translateY(12px);
-        }
-        to {
-          opacity: 1;
-          transform: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .slide.active .r {
-          animation: none;
-        }
-      }
+.effbig{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;color:var(--mint);margin:16px 0 12px;font-optical-sizing:none;font-variation-settings:"opsz" 36;white-space:nowrap}
+.proof{margin-top:22px;display:flex;align-items:center;gap:20px;padding:18px 24px;border:1px solid var(--mintln);border-radius:14px;background:var(--mintbg);font-size:18px;color:var(--ink2)}
+.proof .label{white-space:nowrap}
 
-      /* ---------- presenter UI ---------- */
-      #progress {
-        position: fixed;
-        left: 0;
-        bottom: 0;
-        height: 2px;
-        background: var(--mint);
-        transition: width 0.35s ease;
-        z-index: 20;
-      }
-      #notes {
-        position: fixed;
-        left: 50%;
-        bottom: 22px;
-        transform: translateX(-50%);
-        width: min(900px, 92vw);
-        background: rgba(17, 17, 19, 0.96);
-        border: 1px solid var(--line2);
-        border-radius: 14px;
-        padding: 18px 22px;
-        font-size: 16px;
-        line-height: 1.55;
-        color: var(--ink2);
-        display: none;
-        z-index: 30;
-        backdrop-filter: blur(6px);
-      }
-      #notes .lb {
-        font-family: var(--mono);
-        font-size: 11px;
-        letter-spacing: 0.16em;
-        color: var(--mint);
-        margin-bottom: 6px;
-      }
-      #hint {
-        position: fixed;
-        left: 18px;
-        bottom: 12px;
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--dim);
-        z-index: 20;
-        transition: opacity 0.6s;
-      }
-      .note {
-        display: none;
-      }
-      #nav {
-        position: fixed;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 14px;
-        display: flex;
-        gap: 8px;
-        z-index: 25;
-        opacity: 0.35;
-        transition: opacity 0.25s;
-      }
-      #nav:hover,
-      #nav:focus-within {
-        opacity: 1;
-      }
-      #nav button {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        border: 1px solid #2e2e33;
-        background: rgba(17, 17, 19, 0.9);
-        color: #fff3ee;
-        font-size: 20px;
-        line-height: 1;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition:
-          border-color 0.2s,
-          color 0.2s,
-          background 0.2s;
-      }
-      #nav button:hover {
-        border-color: #4ce0c0;
-        color: #4ce0c0;
-      }
-      #nav button:focus-visible {
-        outline: 2px solid #4ce0c0;
-        outline-offset: 2px;
-      }
-      #nav button:disabled {
-        opacity: 0.3;
-        cursor: default;
-        border-color: #2e2e33;
-        color: #fff3ee;
-      }
-      @media print {
-        #nav {
-          display: none !important;
-        }
-      }
+/* ODD spectrum */
+.spectrum{position:relative}
+.sp-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.sp-track{position:relative;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:18px;align-items:start}
+.sp-track::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:linear-gradient(90deg,var(--line2),var(--mint2) 50%,var(--line2))}
+.sp-stop{display:flex;flex-direction:column;align-items:center;gap:18px}
+.sp-stop > i{width:12px;height:12px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);position:relative;z-index:1;margin-top:3px}
+.sp-stop.on > i{width:20px;height:20px;margin-top:-1px;background:var(--mint);border-color:var(--mint);box-shadow:0 0 18px rgba(76,224,192,.6)}
+.sp-stop .card{width:100%}
+.sp-stop .card h3{font-size:24px}
+.sp-stop .card p{font-size:16px}
+.sp-stop:not(.on) .card{opacity:.82}
+.sp-sizes{display:flex;align-items:center;gap:12px;margin-top:26px}
+.sp-sizes .label{margin-right:6px}
 
-      @media print {
-        html,
-        body {
-          overflow: visible;
-          background: var(--bg);
-        }
-        #viewport {
-          position: static;
-          display: block;
-        }
-        #stage {
-          transform: none !important;
-        }
-        .slide {
-          display: flex !important;
-          position: relative;
-          page-break-after: always;
-          width: 1280px;
-          height: 720px;
-        }
-        .slide.active .r {
-          animation: none;
-        }
-        #progress,
-        #notes,
-        #hint {
-          display: none !important;
-        }
-        @page {
-          size: 1280px 720px;
-          margin: 0;
-        }
-        * {
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <svg width="0" height="0" style="position: absolute">
-      <symbol id="i-book" viewBox="0 0 24 24">
-        <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
-        <path d="M4 21V5" />
-        <path d="M8 7h7M8 11h7" />
-      </symbol>
-      <symbol id="i-map" viewBox="0 0 24 24">
-        <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" />
-        <path d="M9 4v14M15 6v14" />
-      </symbol>
-      <symbol id="i-screen" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="13" rx="2" />
-        <path d="M8 21h8M12 17v4M7 9l2 2-2 2M12 13h4" />
-      </symbol>
-      <symbol id="i-cpu" viewBox="0 0 24 24">
-        <rect x="6" y="6" width="12" height="12" rx="2" />
-        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
-      </symbol>
-      <symbol id="i-forget" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.1-1.5 2.4M12 17h.01" />
-      </symbol>
-      <symbol id="i-shuffle" viewBox="0 0 24 24">
-        <path
-          d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"
-        />
-      </symbol>
-      <symbol id="i-check" viewBox="0 0 24 24">
-        <path d="M5 12l4 4 10-10" />
-      </symbol>
-      <symbol id="i-camera" viewBox="0 0 24 24">
-        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-        <circle cx="12" cy="13" r="3.5" />
-      </symbol>
-      <symbol id="i-search" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="6" />
-        <path d="M20 20l-4.5-4.5" />
-      </symbol>
-      <symbol id="i-ship" viewBox="0 0 24 24">
-        <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-      </symbol>
-      <symbol id="i-test" viewBox="0 0 24 24">
-        <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" />
-        <path d="M7.5 15h9" />
-      </symbol>
-      <symbol id="i-split" viewBox="0 0 24 24">
-        <path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6" />
-      </symbol>
-      <symbol id="i-slices" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="4" rx="1" />
-        <rect x="3" y="10" width="18" height="4" rx="1" />
-        <rect x="3" y="16" width="18" height="4" rx="1" />
-      </symbol>
-    </svg>
+/* Gentle Design canvas mock */
+.canvas .bar em.tk{margin-left:auto;font-style:normal;color:var(--mint);border:1px solid var(--mintln);border-radius:999px;padding:3px 10px;font-size:11px}
+.boards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}
+.board{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--s1);padding:12px 14px 16px;min-height:178px}
+.board.chosen{z-index:2;border-color:var(--mint);box-shadow:0 0 0 3px rgba(76,224,192,.12)}
+.board .bl{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-bottom:12px}
+.board .bl b{font-weight:500;color:var(--bg);background:var(--mint);border-radius:999px;padding:2px 8px;font-size:10px}
+.board .ui{display:flex;flex-direction:column;gap:7px}
+.board .ln{height:6px;border-radius:3px;background:var(--line2)}
+.board .score{font-family:var(--serif);font-size:38px;line-height:1;color:var(--ink);background:rgba(76,224,192,.12);border-radius:8px;width:64px;text-align:center;padding:8px 0}
+.board .sw{font-size:12px;color:var(--ink2);margin:2px 0 4px}
+.board .pc{display:flex;align-items:center;gap:8px}
+.board .pc em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--mint);width:10px}
+.board .pc.neg em{color:#e0787a}
+.board .cat small{display:block;font-size:10.5px;color:var(--mute);margin-bottom:4px}
+.board .cb{height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.board .cb b{display:block;height:100%;background:var(--mint2)}
+.board .pin{position:absolute;left:70px;top:42px;width:20px;height:20px;border-radius:50% 50% 50% 0;background:#f2a93b;display:flex;align-items:center;justify-content:center;transform:rotate(-45deg)}
+.board .pin span{transform:rotate(45deg);font-family:var(--mono);font-size:10px;color:#0a0a0b;font-weight:600}
+.board .bubble{position:absolute;left:96px;top:58px;z-index:3;background:#1d1d22;border:1px solid var(--line2);border-radius:8px;padding:5px 9px;font-size:11px;color:var(--ink);white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.canvas .actions{display:flex;gap:10px;padding:0 16px 16px}
+.canvas .btn{font-family:var(--mono);font-size:12px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.canvas .btn.on{background:var(--mint);border-color:var(--mint);color:var(--bg)}
+.dsteps{list-style:none;counter-reset:d;display:flex;flex-direction:column;gap:16px}
+.dsteps li{counter-increment:d;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:16px;line-height:1.5;color:var(--mute)}
+.dsteps li::before{content:counter(d,decimal-leading-zero);font-family:var(--mono);font-size:13px;color:var(--mint);padding-top:3px}
+.dsteps li b{display:block;font-weight:600;color:var(--ink);font-size:17px;margin-bottom:2px}
+/* memory loop */
+.cycle{width:100%;max-width:640px;display:block;overflow:visible}
+.loop{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center}
+.loop .ar{text-align:center;color:var(--mint);font-family:var(--mono)}
+.back{margin-top:14px;text-align:center;font-family:var(--mono);font-size:13px;color:var(--dim);letter-spacing:.06em}
+.kept{display:flex;flex-direction:column;gap:10px}
+.kept div{font-size:17px;color:var(--ink2);display:flex;gap:12px;align-items:center}
+.kept .y::before{content:"+";font-family:var(--mono);color:var(--mint);width:14px}
+.kept .n{color:var(--dim)}
+.kept .n::before{content:"·";font-family:var(--mono);width:14px}
 
-    <div id="viewport">
-      <div id="stage">
-        <!-- 01 COVER -->
-        <section class="slide center" data-sec="">
-          <div class="chrome">
-            <span class="brand">Ezequiel Gonzalez<i>.</i></span
-            ><span class="sec">pilagonzalez.com</span>
-          </div>
-          <div class="eyebrow r">Berlin · trivago · December 2026</div>
-          <h1 class="h xl r">
-            Building software<br />with AI agents, without<br />losing
-            control<span class="m">.</span>
-          </h1>
-          <p class="sub r">
-            How I plan, challenge and verify work with a system of AI agents,
-            and how it could help a frontend team.
-          </p>
-          <div
-            class="r"
-            style="
-              margin-top: 56px;
-              display: flex;
-              gap: 40px;
-              align-items: center;
-            "
-          >
-            <div>
-              <div class="label mute">Presented by</div>
-              <div style="font-size: 20px; margin-top: 6px">
-                Ezequiel Gonzalez
-              </div>
-            </div>
-            <div
-              style="width: 1px; height: 40px; background: var(--line2)"
-            ></div>
-            <div>
-              <div class="label mute">Role</div>
-              <div style="font-size: 20px; margin-top: 6px">
-                Senior / Lead Frontend Engineer
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            Thank them for adapting the format. Set the frame: this is about how
-            I lead engineering work with AI, not a tool demo. About 30 seconds.
-          </div>
-        </section>
+/* reveal animation */
+.slide.active .r{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .r:nth-child(2){animation-delay:.06s}.slide.active .r:nth-child(3){animation-delay:.12s}
+.slide.active .r:nth-child(4){animation-delay:.18s}.slide.active .r:nth-child(5){animation-delay:.24s}
+.slide.active .r:nth-child(6){animation-delay:.30s}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.slide.active .r{animation:none}}
 
-        <!-- 02 AGENDA -->
-        <section class="slide" data-sec="Agenda">
-          <div class="eyebrow r">Agenda</div>
-          <h2 class="h r">
-            Just four parts<span class="m">.</span>
-          </h2>
-          <div class="agenda r">
-            <div class="it">
-              <span class="n">01</span><span class="t">The challenge</span
-              ><span class="d">Why AI agents alone are not enough</span>
-            </div>
-            <div class="it">
-              <span class="n">02</span><span class="t">The tools</span
-              ><span class="d">Three layers, in plain words</span>
-            </div>
-            <div class="it">
-              <span class="n">03</span><span class="t">How I work</span
-              ><span class="d">One request, from idea to shipped</span>
-            </div>
-            <div class="it">
-              <span class="n">04</span
-              ><span class="t">Bringing it to a team</span
-              ><span class="d">A safe, step-by-step adoption</span>
-            </div>
-          </div>
-          <div class="note">
-            Adjust the duration once you know the slot. Invite questions at any
-            point.
-          </div>
-        </section>
+/* ---------- presenter UI ---------- */
+#progress{position:fixed;left:0;bottom:0;height:2px;background:var(--mint);transition:width .35s ease;z-index:20}
+#notes{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(900px,92vw);background:rgba(17,17,19,.96);border:1px solid var(--line2);border-radius:14px;padding:18px 22px;font-size:16px;line-height:1.55;color:var(--ink2);display:none;z-index:30;backdrop-filter:blur(6px)}
+#notes .lb{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mint);margin-bottom:6px}
+#hint{position:fixed;left:18px;bottom:12px;font-family:var(--mono);font-size:12px;color:var(--dim);z-index:20;transition:opacity .6s}
+.note{display:none}
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;z-index:25;opacity:.35;transition:opacity .25s}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav button{width:44px;height:44px;border-radius:50%;border:1px solid #2e2e33;background:rgba(17,17,19,.9);color:#fff3ee;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s,background .2s}
+#nav button:hover{border-color:#4ce0c0;color:#4ce0c0}
+#nav button:focus-visible{outline:2px solid #4ce0c0;outline-offset:2px}
+#nav button:disabled{opacity:.3;cursor:default;border-color:#2e2e33;color:#fff3ee}
+@media print{#nav{display:none!important}}
 
-        <!-- 03 CHALLENGE -->
-        <section class="slide" data-sec="01 · The challenge">
-          <div class="eyebrow r">01 · The challenge</div>
-          <h2 class="h r">
-            An AI agent is like a brilliant new hire<br />with three bad
-            habits<span class="m">.</span>
-          </h2>
-          <div class="body">
-            <div class="g3">
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-forget" /></svg>
-                </div>
-                <h3>It forgets everything overnight</h3>
-                <p>
-                  Every session starts from zero. Yesterday's decisions and
-                  lessons are gone.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-shuffle" /></svg>
-                </div>
-                <h3>It improvises the process</h3>
-                <p>
-                  Same effort for a typo and for a risky change. Sometimes too
-                  much, sometimes too little.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-check" /></svg>
-                </div>
-                <h3>It says "done" without proof</h3>
-                <p>
-                  A confident answer is not evidence. Without checks, right and
-                  wrong look the same.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            Everyone recognises these. The point: raw talent is not the problem;
-            structure is.
-          </div>
-        </section>
 
-        <!-- 04 BELIEF -->
-        <section class="slide center" data-sec="01 · The challenge">
-          <div class="eyebrow r">My core belief</div>
-          <p class="quote r">
-            The model matters less than
-            <span class="m">the system you build around it.</span>
-          </p>
-          <p class="sub r" style="margin-top: 36px">
-            Models change every few months. A good system keeps working when
-            they do.
-          </p>
-          <div class="note">
-            Pause here. This is the thesis of the whole talk.
-          </div>
-        </section>
+@media print{
+  html,body{overflow:visible;background:var(--bg)}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important}
+  .slide{display:flex!important;position:relative;page-break-after:always;width:1280px;height:720px}
+  .slide.active .r{animation:none}
+  #progress,#notes,#hint{display:none!important}
+  @page{size:1280px 720px;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 11h7"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l2 2-2 2M12 13h4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-forget" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.1-1.5 2.4M12 17h.01"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/></symbol>
+  <symbol id="i-slices" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></symbol>
+</svg>
 
-        <!-- 05 DIVIDER TOOLS -->
-        <section class="slide divider center" data-sec="02 · The tools">
-          <div class="trans r">TOOLS → SYSTEM</div>
-          <h2 class="h xl r">
-            The tools,<br />in plain words<span class="m">.</span>
-          </h2>
-          <div class="num">02</div>
-        </section>
+<div id="viewport"><div id="stage">
 
-        <!-- 06 LAYERS -->
-        <section class="slide" data-sec="02 · The tools">
-          <div class="eyebrow r">The system at a glance</div>
-          <h2 class="h md r">
-            Three layers turn an AI agent<br />into a reliable teammate<span
-              class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body">
-            <div class="layers">
-              <div class="layer r">
-                <div class="icon">
-                  <svg><use href="#i-screen" /></svg>
-                </div>
-                <div class="nm">Gentle Shell</div>
-                <div class="an">The cockpit</div>
-                <p>
-                  Where I see and steer everything: agents, changes,
-                  permissions, reviews.
-                </p>
-              </div>
-              <div class="layer r">
-                <div class="icon">
-                  <svg><use href="#i-map" /></svg>
-                </div>
-                <div class="nm">Gentle AI</div>
-                <div class="an">The playbook</div>
-                <p>
-                  The method every agent follows: how work is planned, sized and
-                  checked.
-                </p>
-              </div>
-              <div class="layer r">
-                <div class="icon">
-                  <svg><use href="#i-book" /></svg>
-                </div>
-                <div class="nm">Engram</div>
-                <div class="an">The memory</div>
-                <p>
-                  The team's notebook: what we decided and learned, kept across
-                  sessions.
-                </p>
-              </div>
-              <div class="layer base r">
-                <div class="icon">
-                  <svg><use href="#i-cpu" /></svg>
-                </div>
-                <p>
-                  On top of any AI model or agent: Claude Code, Codex, Cursor,
-                  Copilot and more. The model can change; the system stays.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="credit">Open source · Gentleman Programming</div>
-          <div class="note">
-            Be clear from the start: the base is open source by Gentleman
-            Programming. My part is how I configure, combine and use it.
-          </div>
-        </section>
+<!-- 01 COVER -->
+<section class="slide center" data-sec="">
+  <div class="chrome"><span class="brand">Ezequiel Gonzalez<i>.</i></span><span class="sec">pilagonzalez.com</span></div>
+  <div class="eyebrow r">Berlin · trivago · December 2026</div>
+  <h1 class="h xl r">Building software<br>with AI agents, without<br>losing control<span class="m">.</span></h1>
+  <p class="sub r">How I plan, challenge and verify work with a system of AI agents, and how it could help a frontend team.</p>
+  <div class="r" style="margin-top:56px;display:flex;gap:40px;align-items:center">
+    <div><div class="label mute">Presented by</div><div style="font-size:20px;margin-top:6px">Ezequiel Gonzalez</div></div>
+    <div style="width:1px;height:40px;background:var(--line2)"></div>
+    <div><div class="label mute">Role</div><div style="font-size:20px;margin-top:6px">Senior / Lead Frontend Engineer</div></div>
+  </div>
+  <div class="note">Thank them for adapting the format. Set the frame: this is about how I lead engineering work with AI, not a tool demo. About 30 seconds.</div>
+</section>
 
-        <!-- 07 ENGRAM -->
-        <section class="slide" data-sec="02 · The tools">
-          <div class="eyebrow r">Engram · The memory</div>
-          <h2 class="h r">
-            Engram is the team's notebook<span class="m">.</span>
-          </h2>
-          <div class="body">
-            <div class="g2" style="align-items: center; gap: 56px">
-              <ul class="list r">
-                <li>
-                  <span
-                    >It writes down <b>what matters</b>: decisions, fixed bugs
-                    and team rules.</span
-                  >
-                </li>
-                <li>
-                  <span
-                    >Agents <b>read it before asking</b>, so nobody explains the
-                    same thing twice.</span
-                  >
-                </li>
-                <li>
-                  <span
-                    >Work <b>picks up where it stopped</b>, even days later or
-                    on another machine.</span
-                  >
-                </li>
-              </ul>
-              <div
-                class="r"
-                style="display: flex; flex-direction: column; gap: 12px"
-              >
-                <div class="label mute" style="margin-bottom: 4px">
-                  Example entries
-                </div>
-                <div class="card" style="padding: 18px 22px">
-                  <div class="label">Decision</div>
-                  <p style="color: var(--ink2); margin-top: 6px">
-                    Reviews list uses virtual scrolling above 200 items
-                  </p>
-                </div>
-                <div class="card" style="padding: 18px 22px">
-                  <div class="label">Bug fixed</div>
-                  <p style="color: var(--ink2); margin-top: 6px">
-                    Date filter broke in non-UTC time zones; root cause and fix
-                  </p>
-                </div>
-                <div class="card" style="padding: 18px 22px">
-                  <div class="label">Team rule</div>
-                  <p style="color: var(--ink2); margin-top: 6px">
-                    All new components meet WCAG AA before review
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="credit">
-            Local-first · shareable across the organization
-          </div>
-          <div class="note">
-            The example entries are illustrative. Under the hood: a single
-            program with a local database that any agent can use.
-          </div>
-        </section>
+<!-- 02 AGENDA -->
+<section class="slide" data-sec="Agenda">
+  <div class="eyebrow r">Agenda</div>
+  <h2 class="h r">Just four parts<span class="m">.</span></h2>
+  <div class="agenda r">
+    <div class="it"><span class="n">01</span><span class="t">The challenge</span><span class="d">Why AI agents alone are not enough</span></div>
+    <div class="it"><span class="n">02</span><span class="t">The tools</span><span class="d">Three layers, in plain words</span></div>
+    <div class="it"><span class="n">03</span><span class="t">How I work</span><span class="d">One request, from idea to shipped</span></div>
+    <div class="it"><span class="n">04</span><span class="t">Bringing it to a team</span><span class="d">A safe, step-by-step adoption</span></div>
+  </div>
+  <div class="note">Adjust the duration once you know the slot. Invite questions at any point.</div>
+</section>
 
-        <!-- 08 GENTLE AI -->
-        <section class="slide" data-sec="02 · The tools">
-          <div class="eyebrow r">Gentle AI · The playbook</div>
-          <h2 class="h r">
-            Gentle AI is the playbook<br />every agent follows<span class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body">
-            <div class="g2">
-              <div class="card hl r">
-                <div class="label">How work is done</div>
-                <h3>Process grows with risk</h3>
-                <p>
-                  Small things are done directly and fast. Big things get a
-                  written plan first. Nobody wastes time, nothing risky is
-                  rushed.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="label">How work is checked</div>
-                <h3>Every change comes with evidence</h3>
-                <p>
-                  Each change is reviewed before it is accepted, and the review
-                  is as deep as the risk of the change.
-                </p>
-              </div>
-            </div>
-            <div class="chips r" style="margin-top: 28px">
-              <span class="chip">Works with 17 AI agents</span
-              ><span class="chip">Blocks access to passwords and secrets</span
-              ><span class="chip">Open source</span>
-            </div>
-          </div>
-          <div class="note">
-            Technical names if asked: ODD (Organic-Driven Development) for the
-            workflow, RDD for the review.
-          </div>
-        </section>
+<!-- 03 CHALLENGE -->
+<section class="slide" data-sec="01 · The challenge">
+  <div class="eyebrow r">01 · The challenge</div>
+  <h2 class="h r">An AI agent is like a brilliant new hire<br>with three bad habits<span class="m">.</span></h2>
+  <div class="body"><div class="g3">
+    <div class="card r"><div class="icon"><svg><use href="#i-forget"/></svg></div><h3>It forgets everything overnight</h3><p>Every session starts from zero. Yesterday's decisions and lessons are gone.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-shuffle"/></svg></div><h3>It improvises the process</h3><p>Same effort for a typo and for a risky change. Sometimes too much, sometimes too little.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-check"/></svg></div><h3>It says "done" without proof</h3><p>A confident answer is not evidence. Without checks, right and wrong look the same.</p></div>
+  </div></div>
+  <div class="note">Everyone recognises these. The point: raw talent is not the problem; structure is.</div>
+</section>
 
-        <!-- 09 GENTLE SHELL -->
-        <section class="slide" data-sec="02 · The tools">
-          <div class="eyebrow r">Gentle Shell · The cockpit</div>
-          <h2 class="h md r">
-            Gentle Shell is the cockpit where<br />I see and steer
-            everything<span class="m">.</span>
-          </h2>
-          <div class="body">
-            <div
-              style="
-                display: grid;
-                grid-template-columns: 1.25fr 1fr;
-                gap: 48px;
-                align-items: center;
-              "
-            >
-              <div class="mock r">
-                <div class="bar">
-                  <i></i><i></i><i></i
-                  ><span>gentle-shell · reviews-summary</span>
-                </div>
-                <div class="in">
-                  <div class="agent">
-                    <div class="top">
-                      <span>Explorer</span><em>read-only</em>
-                    </div>
-                    <div class="st">Mapping the reviews module</div>
-                    <div class="meter"><b style="width: 100%"></b></div>
-                  </div>
-                  <div class="agent">
-                    <div class="top"><span>Writer A</span><em>editing</em></div>
-                    <div class="st">Summary card component</div>
-                    <div class="meter"><b style="width: 62%"></b></div>
-                  </div>
-                  <div class="agent">
-                    <div class="top"><span>Writer B</span><em>editing</em></div>
-                    <div class="st">Tests for the summary</div>
-                    <div class="meter"><b style="width: 45%"></b></div>
-                  </div>
-                  <div class="agent">
-                    <div class="top"><span>Verifier</span><em>waiting</em></div>
-                    <div class="st">Independent check</div>
-                    <div class="meter"><b style="width: 8%"></b></div>
-                  </div>
-                  <div class="diff">
-                    <span class="c">ReviewSummary.tsx</span><br /><span
-                      class="a"
-                      >+ const score = useAverageScore(reviews)</span
-                    ><br /><span class="r"
-                      >- const score = reviews[0].score</span
-                    >
-                  </div>
-                  <div class="status">
-                    <span class="dot">●</span> Checking · 3 agents active ·
-                    permissions: normal
-                  </div>
-                </div>
-              </div>
-              <ul class="list r">
-                <li>
-                  <span
-                    >Every agent's work is <b>visible live</b>, with its tokens
-                    and cost, so spend stays under control.</span
-                  >
-                </li>
-                <li>
-                  <span
-                    >Every change is shown <b>line by line</b> before it is
-                    kept.</span
-                  >
-                </li>
-                <li>
-                  <span>Anything destructive <b>always asks me first</b>.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div class="credit">Illustrative view</div>
-          <div class="note">
-            The mock is illustrative, not a screenshot. If there is time, show
-            the real thing live after the slides.
-          </div>
-        </section>
+<!-- 04 BELIEF -->
+<section class="slide center" data-sec="01 · The challenge">
+  <div class="eyebrow r">My core belief</div>
+  <p class="quote r">The model matters less than <span class="m">the system you build around it.</span></p>
+  <p class="sub r" style="margin-top:36px">Models change every few months. A good system keeps working when they do.</p>
+  <div class="note">Pause here. This is the thesis of the whole talk.</div>
+</section>
 
-        <!-- 10 DIVIDER HOW I WORK -->
-        <section class="slide divider center" data-sec="03 · How I work">
-          <div class="trans r">IDEA → EVIDENCE</div>
-          <h2 class="h xl r">
-            How I work<br />with this system<span class="m">.</span>
-          </h2>
-          <div class="num">03</div>
-        </section>
+<!-- 05 DIVIDER TOOLS -->
+<section class="slide divider center" data-sec="02 · The tools">
+  <div class="trans r">TOOLS → SYSTEM</div>
+  <h2 class="h xl r">The tools,<br>in plain words<span class="m">.</span></h2>
+  <div class="num">02</div>
+</section>
 
-        <!-- 11 JOURNEY -->
-        <section class="slide" data-sec="03 · How I work">
-          <div class="eyebrow r">The big picture</div>
-          <h2 class="h r">
-            Every request follows the same five steps<span class="m">.</span>
-          </h2>
-          <div class="body" style="justify-content: center">
-            <div class="journey r">
-              <div class="node">
-                <div class="o">01</div>
-                <h3>Plan</h3>
-                <p>Define the problem precisely.</p>
-              </div>
-              <div class="node">
-                <div class="o">02</div>
-                <h3>Challenge</h3>
-                <p>Try to break the plan before building.</p>
-              </div>
-              <div class="node">
-                <div class="o">03</div>
-                <h3>Build</h3>
-                <p>Agents implement, tests prove it.</p>
-              </div>
-              <div class="node">
-                <div class="o">04</div>
-                <h3>Verify</h3>
-                <p>Review with evidence, as deep as the risk.</p>
-              </div>
-              <div class="node">
-                <div class="o">05</div>
-                <h3>Remember</h3>
-                <p>Keep what we learned for next time.</p>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            This is the map for the rest of the talk. Each of the next slides
-            zooms into one step.
-          </div>
-        </section>
+<!-- 06 LAYERS -->
+<section class="slide" data-sec="02 · The tools">
+  <div class="eyebrow r">The system at a glance</div>
+  <h2 class="h md r">Three layers turn an AI agent<br>into a reliable teammate<span class="m">.</span></h2>
+  <div class="body"><div class="layers">
+    <div class="layer r"><div class="icon"><svg><use href="#i-screen"/></svg></div><div class="nm">Gentle Shell</div><div class="an">The cockpit</div><p>Where I see and steer everything: agents, changes, permissions, reviews.</p></div>
+    <div class="layer r"><div class="icon"><svg><use href="#i-map"/></svg></div><div class="nm">Gentle AI</div><div class="an">The playbook</div><p>The method every agent follows: how work is planned, sized and checked.</p></div>
+    <div class="layer r"><div class="icon"><svg><use href="#i-book"/></svg></div><div class="nm">Engram</div><div class="an">The memory</div><p>The team's notebook: what we decided and learned, kept across sessions.</p></div>
+    <div class="layer base r"><div class="icon"><svg><use href="#i-cpu"/></svg></div><p>On top of any AI model or agent: Claude Code, Codex, Cursor, Copilot and more. The model can change; the system stays.</p></div>
+  </div></div>
+  <div class="credit">Open source · Gentleman Programming</div>
+  <div class="note">Be clear from the start: the base is open source by Gentleman Programming. My part is how I configure, combine and use it.</div>
+</section>
 
-        <!-- 12 PLAN -->
-        <section class="slide" data-sec="03 · How I work · Plan">
-          <div class="eyebrow r">Step 01 · Plan</div>
-          <h2 class="h r">
-            I plan the problem, not the code<span class="m">.</span>
-          </h2>
-          <div class="body">
-            <div class="g2" style="gap: 56px; align-items: center">
-              <div class="spec r">
-                <div class="hd">
-                  <span class="tt">Hotel reviews summary</span
-                  ><span class="label">Spec</span>
-                </div>
-                <div class="f">
-                  <span>Goal</span>Show travellers the gist of 500 reviews in
-                  five seconds
-                </div>
-                <div class="f">
-                  <span>Constraints</span>Loads under 1.2 s, accessible, works
-                  in 30 languages
-                </div>
-                <div class="f">
-                  <span>Out of scope</span>Writing or editing reviews
-                </div>
-                <div class="f">
-                  <span>Done when</span>Tests pass and it matches the agreed
-                  design
-                </div>
-              </div>
-              <ul class="list r">
-                <li>
-                  <span
-                    ><b>I write the spec myself:</b> goal, limits and what
-                    "done" means.</span
-                  >
-                </li>
-                <li>
-                  <span
-                    >The agent <b>explores the code first</b> and asks me only
-                    real questions.</span
-                  >
-                </li>
-                <li>
-                  <span
-                    >The spec is kept <b>word for word</b>, so the intent never
-                    gets lost.</span
-                  >
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div class="credit">Example spec, illustrative</div>
-          <div class="note">
-            Key line: my job is to make the request so precise that the agents
-            cannot misread it.
-          </div>
-        </section>
+<!-- 07 ENGRAM -->
+<section class="slide" data-sec="02 · The tools">
+  <div class="eyebrow r">Engram · The memory</div>
+  <h2 class="h r">Engram is the team's notebook<span class="m">.</span></h2>
+  <div class="body"><div class="g2" style="align-items:center;gap:56px">
+    <ul class="list r">
+      <li><span>It writes down <b>what matters</b>: decisions, fixed bugs and team rules.</span></li>
+      <li><span>Agents <b>read it before asking</b>, so nobody explains the same thing twice.</span></li>
+      <li><span>Work <b>picks up where it stopped</b>, even days later or on another machine.</span></li>
+    </ul>
+    <div class="r" style="display:flex;flex-direction:column;gap:12px">
+      <div class="label mute" style="margin-bottom:4px">Example entries</div>
+      <div class="card" style="padding:18px 22px"><div class="label">Decision</div><p style="color:var(--ink2);margin-top:6px">Reviews list uses virtual scrolling above 200 items</p></div>
+      <div class="card" style="padding:18px 22px"><div class="label">Bug fixed</div><p style="color:var(--ink2);margin-top:6px">Date filter broke in non-UTC time zones; root cause and fix</p></div>
+      <div class="card" style="padding:18px 22px"><div class="label">Team rule</div><p style="color:var(--ink2);margin-top:6px">All new components meet WCAG AA before review</p></div>
+    </div>
+  </div></div>
+  <div class="credit">Local-first · shareable across the organization</div>
+  <div class="note">The example entries are illustrative. Under the hood: a single program with a local database that any agent can use.</div>
+</section>
 
-        <!-- 13 TRIAGE -->
-        <section class="slide" data-sec="03 · How I work · Plan">
-          <div class="eyebrow r">Step 01 · Plan</div>
-          <h2 class="h r">
-            Like a hospital: the process<br />depends on the risk<span class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body">
-            <div class="vs r">
-              <div class="card">
-                <div class="label">Small change</div>
-                <h3>Done directly</h3>
-                <p>
-                  Understood and low-risk. No extra agents, no paperwork.
-                  Minutes.
-                </p>
-              </div>
-              <div class="x">vs</div>
-              <div class="card hl">
-                <div class="label">Big change</div>
-                <h3>Planned first</h3>
-                <p>
-                  A written plan with the spec, split into small pieces a person
-                  can review.
-                </p>
-              </div>
-            </div>
-            <div class="stat r" style="margin-top: 40px">
-              <span class="big">3× cheaper</span>
-              <p
-                class="small"
-                style="font-size: 18px; white-space: nowrap; line-height: 1.55"
-              >
-                A three-line fix done directly instead of with a team of
-                agents:<br /><b style="font-weight: 500">$0.34 down to $0.11</b
-                >, and 4× faster. Same rigor.
-              </p>
-            </div>
-          </div>
-          <div class="note">
-            Nobody runs an MRI for a cold. Benchmark from the Gentle AI project:
-            335 s and $0.339 down to 77 s and $0.105.
-          </div>
-        </section>
+<!-- 08 GENTLE AI -->
+<section class="slide" data-sec="02 · The tools">
+  <div class="eyebrow r">Gentle AI · The playbook</div>
+  <h2 class="h r">Gentle AI is the playbook<br>every agent follows<span class="m">.</span></h2>
+  <div class="body"><div class="g2">
+    <div class="card hl r"><div class="label">How work is done · ODD</div><h3>Process grows with risk</h3><p>Small things are done directly and fast. Big things get a written plan first. Nobody wastes time, nothing risky is rushed.</p></div>
+    <div class="card r"><div class="label">How work is checked</div><h3>Every change comes with evidence</h3><p>Each change is reviewed before it is accepted, and the review is as deep as the risk of the change.</p></div>
+  </div>
+  <div class="chips r" style="margin-top:28px"><span class="chip">Works with 17 AI agents</span><span class="chip">Blocks access to passwords and secrets</span><span class="chip">Open source</span></div></div>
+  <div class="note">Technical names if asked: ODD (Organic-Driven Development) for the workflow, RDD for the review.</div>
+</section>
 
-        <!-- 14 CHALLENGE -->
-        <section class="slide" data-sec="03 · How I work · Challenge">
-          <div class="eyebrow r">Step 02 · Challenge</div>
-          <h2 class="h md r">
-            Before any code exists,<br />I try to break the plan<span class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body" style="margin-top: 28px">
-            <div class="g2" style="column-gap: 56px; row-gap: 0">
-              <div class="q r">
-                <span class="n">01</span>
-                <div>
-                  <h3>How could this fail?</h3>
-                  <p>The agent argues against its own plan.</p>
-                </div>
-              </div>
-              <div class="q r">
-                <span class="n">02</span>
-                <div>
-                  <h3>What else could we do?</h3>
-                  <p>One option means nothing was compared.</p>
-                </div>
-              </div>
-              <div class="q r">
-                <span class="n">03</span>
-                <div>
-                  <h3>Is it really that small?</h3>
-                  <p>Touching shared data makes it big.</p>
-                </div>
-              </div>
-              <div class="q r">
-                <span class="n">04</span>
-                <div>
-                  <h3>Does it match what we asked?</h3>
-                  <p>Plan and spec must say the same thing.</p>
-                </div>
-              </div>
-            </div>
-            <p class="sub r" style="margin-top: 22px; font-size: 19px">
-              Only then do I approve it.
-              <span style="color: var(--mint)"
-                >A plan is the cheapest thing to fix.</span
-              >
-            </p>
-          </div>
-          <div class="note">
-            Until I approve, the agents can only read, never change the code.
-          </div>
-        </section>
-
-        <!-- 15 BUILD -->
-        <section class="slide" data-sec="03 · How I work · Build">
-          <div class="eyebrow r">Step 03 · Build</div>
-          <h2 class="h r">Agents build. Tests prove<span class="m">.</span></h2>
-          <div class="body">
-            <div class="g3">
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-test" /></svg>
-                </div>
-                <h3>Tests first</h3>
-                <p>We define what "working" means before writing the code.</p>
-              </div>
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-split" /></svg>
-                </div>
-                <h3>Parallel only when it pays</h3>
-                <p>
-                  Extra agents only for a clear reason, like two independent
-                  parts.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="icon">
-                  <svg><use href="#i-slices" /></svg>
-                </div>
-                <h3>Small, reviewable pieces</h3>
-                <p>
-                  About 400 lines each, so a person can actually review them.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            The four valid reasons for extra agents: exploring a big codebase,
-            independent parallel work, a fresh context for a long task, or an
-            independent check of a risky change.
-          </div>
-        </section>
-
-        <!-- 16 GENTLE DESIGN -->
-        <section class="slide" data-sec="03 · How I work · Build">
-          <div class="eyebrow r">Step 03 · Build · Interfaces</div>
-          <h2 class="h md r">
-            For UI work, design and code<br />stay connected<span class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body">
-            <div class="strip r">
-              <div class="s">
-                <div class="k">01</div>
-                <h3>Describe</h3>
-                <p>I explain the screen in plain words.</p>
-              </div>
-              <div class="s">
-                <div class="k">02</div>
-                <h3>Compare</h3>
-                <p>Several design options, side by side.</p>
-              </div>
-              <div class="s">
-                <div class="k">03</div>
-                <h3>Comment</h3>
-                <p>Feedback directly on any element.</p>
-              </div>
-              <div class="s hl">
-                <div class="k">04</div>
-                <h3>Build</h3>
-                <p>The chosen option is built in the real codebase.</p>
-              </div>
-              <div class="s">
-                <div class="k">05</div>
-                <h3>Check</h3>
-                <p>Design next to the live app.</p>
-              </div>
-            </div>
-            <p class="sub r" style="font-size: 19px">
-              Every option uses <b>our design tokens</b>, so it is on-brand from
-              the first draft.
-            </p>
-          </div>
-          <div class="credit">Gentle Design, part of Gentle Shell</div>
-          <div class="note">
-            For a frontend Content team this closes the gap between design
-            intent and what ships.
-          </div>
-        </section>
-
-        <!-- 17 FROZEN -->
-        <section class="slide" data-sec="03 · How I work · Verify">
-          <div class="eyebrow r">Step 04 · Verify</div>
-          <h2 class="h r">
-            What gets reviewed is exactly what ships<span class="m">.</span>
-          </h2>
-          <div class="body">
-            <div class="snap r">
-              <div class="card">
-                <div class="icon">
-                  <svg><use href="#i-camera" /></svg>
-                </div>
-                <h3>Freeze</h3>
-                <p>The exact version is locked, like taking a photo.</p>
-              </div>
-              <div class="ar">→</div>
-              <div class="card">
-                <div class="icon">
-                  <svg><use href="#i-search" /></svg>
-                </div>
-                <h3>Review</h3>
-                <p>All checks run on that photo, not on a moving target.</p>
-              </div>
-              <div class="ar">→</div>
-              <div class="card hl">
-                <div class="icon">
-                  <svg><use href="#i-ship" /></svg>
-                </div>
-                <h3>Ship</h3>
-                <p>
-                  The same version goes out. Any later edit gets its own review.
-                </p>
-              </div>
-            </div>
-            <p class="sub r" style="font-size: 20px; margin-top: 34px">
-              Like a contract: <b>you sign the version you read</b>, not one
-              that changed while you were reading.
-            </p>
-          </div>
-          <div class="note">
-            Technical term if asked: review on a frozen candidate.
-          </div>
-        </section>
-
-        <!-- 18 DEPTH -->
-        <section class="slide" data-sec="03 · How I work · Verify">
-          <div class="eyebrow r">Step 04 · Verify</div>
-          <h2 class="h md r">
-            The review is as deep as the risk<span class="m">.</span>
-          </h2>
-          <div class="body" style="margin-top: 34px">
-            <div
-              style="
-                display: grid;
-                grid-template-columns: 1fr 1.15fr;
-                gap: 40px;
-              "
-            >
-              <div class="gauge r">
-                <div class="lv">
-                  <span class="nm">Low</span>
-                  <div>
-                    <div class="bars">
-                      <i class="on"></i><i></i><i></i><i></i>
-                    </div>
-                    <p>A quick structural check</p>
-                  </div>
-                </div>
-                <div class="lv">
-                  <span class="nm">Medium</span>
-                  <div>
-                    <div class="bars">
-                      <i class="on"></i><i class="on"></i><i></i><i></i>
-                    </div>
-                    <p>The one question that matters most</p>
-                  </div>
-                </div>
-                <div class="lv" style="border-color: var(--mintln)">
-                  <span class="nm">High</span>
-                  <div>
-                    <div class="bars">
-                      <i class="on"></i><i class="on"></i><i class="on"></i
-                      ><i class="on"></i>
-                    </div>
-                    <p>All four questions, plus an independent reviewer</p>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="r"
-                style="
-                  display: grid;
-                  grid-template-columns: 1fr 1fr;
-                  gap: 12px;
-                  align-content: start;
-                "
-              >
-                <div class="lens">
-                  <div class="t">Risk</div>
-                  <p>What can go wrong, and who is affected?</p>
-                </div>
-                <div class="lens">
-                  <div class="t">Resilience</div>
-                  <p>If something fails, does it recover?</p>
-                </div>
-                <div class="lens">
-                  <div class="t">Readability</div>
-                  <p>Can the team maintain it in six months?</p>
-                </div>
-                <div class="lens">
-                  <div class="t">Reliability</div>
-                  <p>Does it work every time, not just sometimes?</p>
-                </div>
-              </div>
-            </div>
-            <p class="sub r" style="font-size: 18px; margin-top: 24px">
-              The full review only runs where it matters, so
-              <b>low-risk changes do not pay for it</b> in time or tokens.
-            </p>
-          </div>
-          <div class="note">
-            The four questions are the 4R review lenses. High risk means data,
-            security, payments, or code other teams depend on.
-          </div>
-        </section>
-
-        <!-- 19 REMEMBER -->
-        <section class="slide" data-sec="03 · How I work · Remember">
-          <div class="eyebrow r">Step 05 · Remember</div>
-          <h2 class="h r">
-            Every task leaves the team smarter<span class="m">.</span>
-          </h2>
-          <div class="body" style="margin-top: 28px">
-            <div
-              style="
-                display: grid;
-                grid-template-columns: 1.45fr 1fr;
-                gap: 40px;
-                align-items: center;
-              "
-            >
-              <div class="r">
-                <svg
-                  class="cycle"
-                  viewBox="0 10 640 340"
-                  role="img"
-                  aria-label="A loop: do the work, save what we learned, start the next task smarter, and repeat"
-                >
-                  <defs>
-                    <radialGradient id="cyc-glow" cx="50%" cy="50%" r="50%">
-                      <stop
-                        offset="0%"
-                        stop-color="#4ce0c0"
-                        stop-opacity=".10"
-                      />
-                      <stop
-                        offset="100%"
-                        stop-color="#4ce0c0"
-                        stop-opacity="0"
-                      />
-                    </radialGradient>
-                  </defs>
-                  <circle cx="300" cy="200" r="115" fill="url(#cyc-glow)" />
-                  <circle
-                    cx="300"
-                    cy="200"
-                    r="115"
-                    fill="none"
-                    stroke="#4ce0c0"
-                    stroke-opacity=".55"
-                    stroke-width="1.5"
-                  />
-                  <g
-                    fill="#4ce0c0"
-                    stroke="#0a0a0b"
-                    stroke-width="3"
-                    stroke-linejoin="round"
-                    paint-order="stroke"
-                  >
-                    <path
-                      d="M-6 -7 L8 0 L-6 7 Z"
-                      transform="translate(399.6 142.5) rotate(60)"
-                    />
-                    <path
-                      d="M-6 -7 L8 0 L-6 7 Z"
-                      transform="translate(300 315) rotate(180)"
-                    />
-                    <path
-                      d="M-6 -7 L8 0 L-6 7 Z"
-                      transform="translate(200.4 142.5) rotate(300)"
-                    />
-                  </g>
-                  <text
-                    x="300"
-                    y="196"
-                    text-anchor="middle"
-                    font-family="JetBrains Mono, monospace"
-                    font-size="12"
-                    letter-spacing="2.5"
-                    fill="#4ce0c0"
-                  >
-                    KNOWLEDGE
-                  </text>
-                  <text
-                    x="300"
-                    y="216"
-                    text-anchor="middle"
-                    font-family="JetBrains Mono, monospace"
-                    font-size="12"
-                    letter-spacing="2.5"
-                    fill="#4ce0c0"
-                  >
-                    COMPOUNDS
-                  </text>
-                  <g>
-                    <circle
-                      cx="300"
-                      cy="85"
-                      r="20"
-                      fill="#0a0a0b"
-                      stroke="#4ce0c0"
-                      stroke-width="1.5"
-                    />
-                    <text
-                      x="300"
-                      y="89.5"
-                      text-anchor="middle"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="12"
-                      fill="#4ce0c0"
-                    >
-                      01
-                    </text>
-                    <text
-                      x="300"
-                      y="34"
-                      text-anchor="middle"
-                      font-family="Fraunces, Georgia, serif"
-                      font-size="21"
-                      fill="#fff3ee"
-                    >
-                      Do the work
-                    </text>
-                    <text
-                      x="300"
-                      y="54"
-                      text-anchor="middle"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="11.5"
-                      letter-spacing="1"
-                      fill="#9a9aa3"
-                    >
-                      plan · build · verify
-                    </text>
-                  </g>
-                  <g>
-                    <circle cx="399.6" cy="257.5" r="20" fill="#4ce0c0" />
-                    <text
-                      x="399.6"
-                      y="262"
-                      text-anchor="middle"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="12"
-                      fill="#0a0a0b"
-                    >
-                      02
-                    </text>
-                    <text
-                      x="434"
-                      y="256"
-                      font-family="Fraunces, Georgia, serif"
-                      font-size="21"
-                      fill="#fff3ee"
-                    >
-                      Save what we learned
-                    </text>
-                    <text
-                      x="434"
-                      y="277"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="11.5"
-                      letter-spacing="1"
-                      fill="#9a9aa3"
-                    >
-                      decisions · fixes · rules
-                    </text>
-                  </g>
-                  <g>
-                    <circle
-                      cx="200.4"
-                      cy="257.5"
-                      r="20"
-                      fill="#0a0a0b"
-                      stroke="#4ce0c0"
-                      stroke-width="1.5"
-                    />
-                    <text
-                      x="200.4"
-                      y="262"
-                      text-anchor="middle"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="12"
-                      fill="#4ce0c0"
-                    >
-                      03
-                    </text>
-                    <text
-                      x="166"
-                      y="256"
-                      text-anchor="end"
-                      font-family="Fraunces, Georgia, serif"
-                      font-size="21"
-                      fill="#fff3ee"
-                    >
-                      Start smarter
-                    </text>
-                    <text
-                      x="166"
-                      y="277"
-                      text-anchor="end"
-                      font-family="JetBrains Mono, monospace"
-                      font-size="11.5"
-                      letter-spacing="1"
-                      fill="#9a9aa3"
-                    >
-                      memory read first
-                    </text>
-                  </g>
-                </svg>
-                <p
-                  class="small"
-                  style="font-size: 16px; margin-top: 6px; max-width: 560px"
-                >
-                  Less repeated context means <b>fewer tokens</b>: memory is
-                  searched as short previews first, full detail only when
-                  needed.
-                </p>
-              </div>
-              <div class="r">
-                <div class="label" style="margin-bottom: 14px">
-                  What is kept
-                </div>
-                <div class="kept">
-                  <div class="y">Decisions and why we made them</div>
-                  <div class="y">Bugs fixed and their root cause</div>
-                  <div class="y">Team rules and conventions</div>
-                </div>
-                <div class="label mute" style="margin: 24px 0 14px">
-                  What is not
-                </div>
-                <div class="kept">
-                  <div class="n">Chat transcripts</div>
-                  <div class="n">Routine progress updates</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            Each session also ends with a short handoff: goal, findings, work
-            done, next steps. Anyone, person or agent, can continue from there.
-          </div>
-        </section>
-
-        <!-- 20 CONTROL -->
-        <section class="slide" data-sec="03 · How I work">
-          <div class="eyebrow r">Who is in charge</div>
-          <h2 class="h r">
-            The autopilot flies.<br />I make the decisions<span class="m"
-              >.</span
-            >
-          </h2>
-          <div class="body">
-            <div class="states r">
-              <span class="state"><i></i>Working</span
-              ><span class="sep">→</span>
-              <span class="state"><i></i>Checking</span
-              ><span class="sep">→</span> <span class="state"><i></i>Ready</span
-              ><span class="sep">or</span>
-              <span class="state you"><i></i>Needs your decision</span>
-            </div>
-            <div class="g3" style="margin-top: 36px">
-              <div class="card r">
-                <div class="label">Real decisions only</div>
-                <p style="margin-top: 10px; color: var(--ink2)">
-                  Agents solve what they can and escalate only genuine choices.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="label">Final say is human</div>
-                <p style="margin-top: 10px; color: var(--ink2)">
-                  Publishing and releasing are never automatic. I decide.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="label">Safety by default</div>
-                <p style="margin-top: 10px; color: var(--ink2)">
-                  Anything destructive asks first. Secrets are off limits.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            The next step is decided by a program reading the actual state, not
-            by a model guessing. That is what makes it predictable.
-          </div>
-        </section>
-
-        <!-- 20b EFFICIENCY -->
-        <section class="slide" data-sec="03 · How I work">
-          <div class="eyebrow r">Efficiency</div>
-          <h2 class="h r">
-            Spend tokens where the risk is<span class="m">.</span>
-          </h2>
-          <p class="sub r" style="margin-top: 14px">
-            Less waste, same rigor. Effort follows risk instead of habit.
-          </p>
-          <div class="body" style="margin-top: 36px">
-            <div class="g3">
-              <div class="card r">
-                <div class="label">Small tasks</div>
-                <div class="effbig">3× cheaper</div>
-                <p>
-                  Done directly, without a team of agents. $0.34 down to $0.11,
-                  and 4× faster.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="label">Parallel work</div>
-                <div class="effbig">2.6× faster</div>
-                <p>
-                  Independent pieces launched together: 989 s down to 373 s.
-                </p>
-              </div>
-              <div class="card r">
-                <div class="label">Reviews</div>
-                <div class="effbig">By risk</div>
-                <p>
-                  The full review only for high-risk changes. Everything else
-                  gets a lighter check.
-                </p>
-              </div>
-            </div>
-            <div class="proof r">
-              <span class="label">And quality holds</span
-              ><span
-                >A high-risk data migration was accepted on the
-                <b>first review round</b>, with one independent verifier.</span
-              >
-            </div>
-          </div>
-          <div class="credit">
-            Benchmarks published by the Gentle AI project
-          </div>
-          <div class="note">
-            Frame: the goal is not the cheapest agent run, it is no wasted
-            effort. If you have your own numbers from these six months, mention
-            them here; they are more convincing than the project's benchmarks.
-          </div>
-        </section>
-
-        <!-- 21 TEAM -->
-        <section class="slide" data-sec="04 · Bringing it to a team">
-          <div class="eyebrow r">04 · Bringing it to a team</div>
-          <h2 class="h md r">
-            A team can adopt this step by step,<br />earning trust at each
-            stage<span class="m">.</span>
-          </h2>
-          <div class="body" style="justify-content: flex-end">
-            <div class="stairs r">
-              <div class="stair" style="height: 44%">
-                <div class="k">01</div>
-                <h3>Read only</h3>
-                <p>Agents explore and propose. Zero risk.</p>
-              </div>
-              <div class="stair" style="height: 58%">
-                <div class="k">02</div>
-                <h3>Small tasks</h3>
-                <p>Fixes, with a person reviewing every piece.</p>
-              </div>
-              <div class="stair" style="height: 72%">
-                <div class="k">03</div>
-                <h3>Shared memory</h3>
-                <p>The team's decisions and rules in one place.</p>
-              </div>
-              <div class="stair" style="height: 86%">
-                <div class="k">04</div>
-                <h3>Full features</h3>
-                <p>Planned work, parallel agents, risk-based review.</p>
-              </div>
-              <div
-                class="stair"
-                style="
-                  height: 100%;
-                  border-color: var(--mintln);
-                  background: linear-gradient(
-                    180deg,
-                    rgba(76, 224, 192, 0.07),
-                    var(--s1)
-                  );
-                "
-              >
-                <div class="k">05</div>
-                <h3>Measure</h3>
-                <p>
-                  Cycle time, defects and cost, before and after. Decide with
-                  data.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="note">
-            Each stage only starts when the previous one has proven itself. No
-            big-bang rollout.
-          </div>
-        </section>
-
-        <!-- 22 CLOSE -->
-        <section class="slide center" data-sec="">
-          <div class="chrome">
-            <span class="brand">Ezequiel Gonzalez<i>.</i></span
-            ><span class="sec">Thank you</span>
-          </div>
-          <div class="eyebrow r">In one sentence</div>
-          <p class="quote r" style="font-size: 58px">
-            Plan the problem. Challenge the plan.<br />Verify the result.
-            <span class="m">Keep what we learned.</span>
-          </p>
-          <div
-            class="r"
-            style="
-              margin-top: 60px;
-              display: flex;
-              gap: 48px;
-              align-items: center;
-            "
-          >
-            <div style="font-family: var(--serif); font-size: 34px">
-              Questions?
-            </div>
-            <div
-              style="width: 1px; height: 40px; background: var(--line2)"
-            ></div>
-          </div>
-          <div class="note">
-            Offer a live demo of the real setup if there is time left.
-          </div>
-        </section>
+<!-- 09 GENTLE SHELL -->
+<section class="slide" data-sec="02 · The tools">
+  <div class="eyebrow r">Gentle Shell · The cockpit</div>
+  <h2 class="h md r">Gentle Shell is the cockpit where<br>I see and steer everything<span class="m">.</span></h2>
+  <div class="body"><div style="display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center">
+    <div class="mock r">
+      <div class="bar"><i></i><i></i><i></i><span>gentle-shell · reviews-summary</span></div>
+      <div class="in">
+        <div class="agent"><div class="top"><span>Explorer</span><em>read-only</em></div><div class="st">Mapping the reviews module</div><div class="meter"><b style="width:100%"></b></div></div>
+        <div class="agent"><div class="top"><span>Writer A</span><em>editing</em></div><div class="st">Summary card component</div><div class="meter"><b style="width:62%"></b></div></div>
+        <div class="agent"><div class="top"><span>Writer B</span><em>editing</em></div><div class="st">Tests for the summary</div><div class="meter"><b style="width:45%"></b></div></div>
+        <div class="agent"><div class="top"><span>Verifier</span><em>waiting</em></div><div class="st">Independent check</div><div class="meter"><b style="width:8%"></b></div></div>
+        <div class="diff"><span class="c">ReviewSummary.tsx</span><br><span class="a">+ const score = useAverageScore(reviews)</span><br><span class="r">- const score = reviews[0].score</span></div>
+        <div class="status"><span class="dot">●</span> Checking · 3 agents active · permissions: normal</div>
       </div>
     </div>
+    <ul class="list r">
+      <li><span>Every agent's work is <b>visible live</b>, with its tokens and cost, so spend stays under control.</span></li>
+      <li><span>Every change is shown <b>line by line</b> before it is kept.</span></li>
+      <li><span>Anything destructive <b>always asks me first</b>.</span></li>
+    </ul>
+  </div></div>
+  <div class="credit">Illustrative view</div>
+  <div class="note">The mock is illustrative, not a screenshot. If there is time, show the real thing live after the slides.</div>
+</section>
 
-    <div id="progress"></div>
-    <div id="notes">
-      <div class="lb">SPEAKER NOTES</div>
-      <div id="ntxt"></div>
-    </div>
-    <div id="nav">
-      <button id="prevBtn" type="button" aria-label="Previous slide">
-        &#8249;</button
-      ><button id="nextBtn" type="button" aria-label="Next slide">
-        &#8250;
-      </button>
-    </div>
-    <div id="hint">← → navigate · F fullscreen · N notes</div>
+<!-- 10 DIVIDER HOW I WORK -->
+<section class="slide divider center" data-sec="03 · How I work">
+  <div class="trans r">IDEA → EVIDENCE</div>
+  <h2 class="h xl r">How I work<br>with this system<span class="m">.</span></h2>
+  <div class="num">03</div>
+</section>
 
-    <script>
-      (function () {
-        var slides = [].slice.call(document.querySelectorAll(".slide"));
-        var stage = document.getElementById("stage"),
-          cur = 0,
-          total = slides.length,
-          notesOn = false;
-        slides.forEach(function (s, i) {
-          if (!s.querySelector(".chrome")) {
-            var c = document.createElement("div");
-            c.className = "chrome";
-            c.innerHTML =
-              '<span class="brand">Ezequiel Gonzalez<i>.</i></span><span class="sec">' +
-              (s.dataset.sec || "") +
-              "</span>";
-            s.insertBefore(c, s.firstChild);
-          }
-          var p = document.createElement("div");
-          p.className = "pageno";
-          p.textContent =
-            String(i + 1).padStart(2, "0") +
-            " / " +
-            String(total).padStart(2, "0");
-          s.appendChild(p);
-        });
-        function fit() {
-          var k = Math.min(innerWidth / 1280, innerHeight / 720);
-          stage.style.transform = "scale(" + k + ")";
-        }
-        function show(i) {
-          cur = Math.max(0, Math.min(total - 1, i));
-          slides.forEach(function (s, k) {
-            s.classList.toggle("active", k === cur);
-          });
-          document.getElementById("progress").style.width =
-            ((cur + 1) / total) * 100 + "%";
-          document.getElementById("prevBtn").disabled = cur === 0;
-          document.getElementById("nextBtn").disabled = cur === total - 1;
-          var n = slides[cur].querySelector(".note");
-          document.getElementById("ntxt").textContent = n ? n.textContent : "";
-          try {
-            if (location.protocol !== "file:" && history.replaceState)
-              history.replaceState(null, "", "#" + (cur + 1));
-          } catch (err) {}
-        }
-        function next() {
-          show(cur + 1);
-        }
-        function prev() {
-          show(cur - 1);
-        }
-        addEventListener("keydown", function (e) {
-          var k = e.key;
-          if (["ArrowRight", "PageDown", " ", "Enter"].indexOf(k) > -1) {
-            e.preventDefault();
-            next();
-          } else if (["ArrowLeft", "PageUp", "Backspace"].indexOf(k) > -1) {
-            e.preventDefault();
-            prev();
-          } else if (k === "Home") show(0);
-          else if (k === "End") show(total - 1);
-          else if (k === "f" || k === "F") {
-            try {
-              if (!document.fullscreenElement) {
-                var q =
-                  document.documentElement.requestFullscreen &&
-                  document.documentElement.requestFullscreen();
-                if (q && q.catch) q.catch(function () {});
-              } else if (document.exitFullscreen) {
-                document.exitFullscreen();
-              }
-            } catch (err) {}
-          } else if (k === "n" || k === "N") {
-            notesOn = !notesOn;
-            document.getElementById("notes").style.display = notesOn
-              ? "block"
-              : "none";
-          }
-        });
-        document
-          .getElementById("viewport")
-          .addEventListener("click", function (e) {
-            e.clientX > innerWidth / 2 ? next() : prev();
-          });
-        var tx = null;
-        addEventListener(
-          "touchstart",
-          function (e) {
-            tx = e.touches[0].clientX;
-          },
-          { passive: true },
-        );
-        addEventListener("touchend", function (e) {
-          if (tx === null) return;
-          var d = e.changedTouches[0].clientX - tx;
-          if (Math.abs(d) > 40) {
-            d < 0 ? next() : prev();
-          }
-          tx = null;
-        });
-        document
-          .getElementById("prevBtn")
-          .addEventListener("click", function (e) {
-            e.stopPropagation();
-            prev();
-          });
-        document
-          .getElementById("nextBtn")
-          .addEventListener("click", function (e) {
-            e.stopPropagation();
-            next();
-          });
-        addEventListener("resize", fit);
-        setTimeout(function () {
-          var h = document.getElementById("hint");
-          if (h) h.style.opacity = 0;
-        }, 6000);
-        var s = NaN;
-        try {
-          s = parseInt((location.hash || "").slice(1), 10);
-        } catch (err) {}
-        fit();
-        show(isNaN(s) ? 0 : s - 1);
-      })();
-    </script>
-  </body>
+<!-- 10b ODD -->
+<section class="slide" data-sec="03 · How I work · ODD">
+  <div class="eyebrow r">The method · ODD</div>
+  <h2 class="h md r">Organic-Driven Development:<br>process that grows with the risk<span class="m">.</span></h2>
+  <div class="body" style="margin-top:40px">
+    <div class="spectrum r">
+      <div class="sp-axis"><span>Less process</span><span>More process</span></div>
+      <div class="sp-track">
+        <div class="sp-stop"><i></i><div class="card"><div class="label mute">Vibe coding</div><h3>No process</h3><p>Ask the AI, accept what comes back. Fast, until problems show up in production.</p></div></div>
+        <div class="sp-stop on"><i></i><div class="card hl"><div class="label">ODD</div><h3>Just enough process</h3><p>Light for small changes, rigorous for risky ones. The process grows with the problem.</p></div></div>
+        <div class="sp-stop"><i></i><div class="card"><div class="label mute">Heavy process</div><h3>Process for everything</h3><p>Specs and full reviews even for a typo. Safe, but slow and expensive.</p></div></div>
+      </div>
+    </div>
+    <div class="sp-sizes r"><span class="label">ODD sizes every task by</span><span class="chip">Understanding</span><span class="chip">Risk</span><span class="chip">Resumability</span></div>
+  </div>
+  <div class="credit">ODD is Gentle AI's only workflow since v4.0</div>
+  <div class="note">Payoff of the email: "In my email I mentioned something called ODD, and I didn't explain it on purpose. Here it is." Understanding: how well do we know the problem? Risk: what happens if it goes wrong? Resumability: can we pick it up from the diff alone?</div>
+</section>
+
+<!-- 11 JOURNEY -->
+<section class="slide" data-sec="03 · How I work">
+  <div class="eyebrow r">ODD in practice</div>
+  <h2 class="h r">Every request follows the same five steps<span class="m">.</span></h2>
+  <div class="body" style="justify-content:center"><div class="journey r">
+    <div class="node"><div class="o">01</div><h3>Plan</h3><p>Define the problem precisely.</p></div>
+    <div class="node"><div class="o">02</div><h3>Challenge</h3><p>Try to break the plan before building.</p></div>
+    <div class="node"><div class="o">03</div><h3>Build</h3><p>Agents implement, tests prove it.</p></div>
+    <div class="node"><div class="o">04</div><h3>Verify</h3><p>Review with evidence, as deep as the risk.</p></div>
+    <div class="node"><div class="o">05</div><h3>Remember</h3><p>Keep what we learned for next time.</p></div>
+  </div></div>
+  <div class="note">This is the map for the rest of the talk. Each of the next slides zooms into one step.</div>
+</section>
+
+<!-- 12 PLAN -->
+<section class="slide" data-sec="03 · How I work · Plan">
+  <div class="eyebrow r">Step 01 · Plan</div>
+  <h2 class="h r">I plan the problem, not the code<span class="m">.</span></h2>
+  <div class="body"><div class="g2" style="gap:56px;align-items:center">
+    <div class="spec r">
+      <div class="hd"><span class="tt">Hotel reviews summary</span><span class="label">Spec</span></div>
+      <div class="f"><span>Goal</span>Show travellers the gist of 500 reviews in five seconds</div>
+      <div class="f"><span>Constraints</span>Loads under 1.2 s, accessible, works in 30 languages</div>
+      <div class="f"><span>Out of scope</span>Writing or editing reviews</div>
+      <div class="f"><span>Done when</span>Tests pass and it matches the agreed design</div>
+    </div>
+    <ul class="list r">
+      <li><span><b>I write the spec myself:</b> goal, limits and what "done" means.</span></li>
+      <li><span>The agent <b>explores the code first</b> and asks me only real questions.</span></li>
+      <li><span>The spec is kept <b>word for word</b>, so the intent never gets lost.</span></li>
+    </ul>
+  </div></div>
+  <div class="credit">Example spec, illustrative</div>
+  <div class="note">Key line: my job is to make the request so precise that the agents cannot misread it.</div>
+</section>
+
+<!-- 13 TRIAGE -->
+<section class="slide" data-sec="03 · How I work · Plan">
+  <div class="eyebrow r">Step 01 · Plan</div>
+  <h2 class="h r">Like a hospital: the process<br>depends on the risk<span class="m">.</span></h2>
+  <div class="body"><div class="vs r">
+    <div class="card"><div class="label">Small change</div><h3>Done directly</h3><p>Understood and low-risk. No extra agents, no paperwork. Minutes.</p></div>
+    <div class="x">vs</div>
+    <div class="card hl"><div class="label">Big change</div><h3>Planned first</h3><p>A written plan with the spec, split into small pieces a person can review.</p></div>
+  </div>
+  <div class="stat r" style="margin-top:40px"><span class="big">3× cheaper</span><p class="small" style="font-size:18px;white-space:nowrap;line-height:1.55">A three-line fix done directly instead of with a team of agents:<br><b style="font-weight:500">$0.34 down to $0.11</b>, and 4× faster. Same rigor.</p></div></div>
+  <div class="note">Nobody runs an MRI for a cold. Benchmark from the Gentle AI project: 335 s and $0.339 down to 77 s and $0.105.</div>
+</section>
+
+<!-- 14 CHALLENGE -->
+<section class="slide" data-sec="03 · How I work · Challenge">
+  <div class="eyebrow r">Step 02 · Challenge</div>
+  <h2 class="h md r">Before any code exists,<br>I try to break the plan<span class="m">.</span></h2>
+  <div class="body" style="margin-top:28px"><div class="g2" style="column-gap:56px;row-gap:0">
+    <div class="q r"><span class="n">01</span><div><h3>How could this fail?</h3><p>The agent argues against its own plan.</p></div></div>
+    <div class="q r"><span class="n">02</span><div><h3>What else could we do?</h3><p>One option means nothing was compared.</p></div></div>
+    <div class="q r"><span class="n">03</span><div><h3>Is it really that small?</h3><p>Touching shared data makes it big.</p></div></div>
+    <div class="q r"><span class="n">04</span><div><h3>Does it match what we asked?</h3><p>Plan and spec must say the same thing.</p></div></div>
+  </div>
+  <p class="sub r" style="margin-top:22px;font-size:19px">Only then do I approve it. <span style="color:var(--mint)">A plan is the cheapest thing to fix.</span></p></div>
+  <div class="note">Until I approve, the agents can only read, never change the code.</div>
+</section>
+
+<!-- 15 BUILD -->
+<section class="slide" data-sec="03 · How I work · Build">
+  <div class="eyebrow r">Step 03 · Build</div>
+  <h2 class="h r">Agents build. Tests prove<span class="m">.</span></h2>
+  <div class="body"><div class="g3">
+    <div class="card r"><div class="icon"><svg><use href="#i-test"/></svg></div><h3>Tests first</h3><p>We define what "working" means before writing the code.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-split"/></svg></div><h3>Parallel only when it pays</h3><p>Extra agents only for a clear reason, like two independent parts.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-slices"/></svg></div><h3>Small, reviewable pieces</h3><p>About 400 lines each, so a person can actually review them.</p></div>
+  </div></div>
+  <div class="note">The four valid reasons for extra agents: exploring a big codebase, independent parallel work, a fresh context for a long task, or an independent check of a risky change.</div>
+</section>
+
+<!-- 16 GENTLE DESIGN -->
+<section class="slide" data-sec="03 · How I work · Build">
+  <div class="eyebrow r">Step 03 · Build · Gentle Design</div>
+  <h2 class="h md r">The AI designs options first,<br>then builds the one we pick<span class="m">.</span></h2>
+  <div class="body" style="margin-top:28px"><div style="display:grid;grid-template-columns:1.6fr 1fr;gap:36px;align-items:center">
+    <div class="mock canvas r">
+      <div class="bar"><i></i><i></i><i></i><span>gentle design · hotel-reviews-summary</span><em class="tk">tokens synced</em></div>
+      <div class="boards">
+        <div class="board chosen">
+          <div class="bl"><span>A · Compact score</span><b>Chosen</b></div>
+          <div class="ui">
+            <div class="score">8.7</div><div class="sw">Excellent</div>
+            <div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div>
+          </div>
+          <div class="pin"><span>1</span></div>
+          <div class="bubble">Make the score bigger</div>
+        </div>
+        <div class="board">
+          <div class="bl"><span>B · Pros and cons</span></div>
+          <div class="ui">
+            <div class="pc"><em>+</em><div class="ln" style="width:80%"></div></div>
+            <div class="pc"><em>+</em><div class="ln" style="width:64%"></div></div>
+            <div class="pc neg"><em>&minus;</em><div class="ln" style="width:72%"></div></div>
+            <div class="pc neg"><em>&minus;</em><div class="ln" style="width:50%"></div></div>
+          </div>
+        </div>
+        <div class="board">
+          <div class="bl"><span>C · By category</span></div>
+          <div class="ui">
+            <div class="cat"><small>Cleanliness</small><div class="cb"><b style="width:90%"></b></div></div>
+            <div class="cat"><small>Location</small><div class="cb"><b style="width:78%"></b></div></div>
+            <div class="cat"><small>Service</small><div class="cb"><b style="width:64%"></b></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><span class="btn on">Implement A &rarr;</span><span class="btn">Compare with live app</span></div>
+    </div>
+    <ol class="dsteps r">
+      <li><span><b>One sentence brief.</b> "A card that sums up 500 reviews in five seconds."</span></li>
+      <li><span><b>Real options, side by side.</b> Several working HTML designs, using our own colours, type and spacing.</span></li>
+      <li><span><b>Feedback on the design itself.</b> I click any element and comment, like in Figma.</span></li>
+      <li><span><b>One click to build.</b> The chosen design goes to the agents, who build it in our real codebase. Then I compare it with the live app.</span></li>
+    </ol>
+  </div></div>
+  <div class="credit">Gentle Design · illustrative view</div>
+  <div class="note">Problem it solves: the gap between the mockup and what ships. Commands if asked: /gentle:design &lt;brief&gt; creates the directions, sync captures our design tokens, implement hands an artboard to the agents, tracked as an ODD feature.</div>
+</section>
+
+<!-- 17 FROZEN -->
+<section class="slide" data-sec="03 · How I work · Verify">
+  <div class="eyebrow r">Step 04 · Verify</div>
+  <h2 class="h r">What gets reviewed is exactly what ships<span class="m">.</span></h2>
+  <div class="body"><div class="snap r">
+    <div class="card"><div class="icon"><svg><use href="#i-camera"/></svg></div><h3>Freeze</h3><p>The exact version is locked, like taking a photo.</p></div>
+    <div class="ar">→</div>
+    <div class="card"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>Review</h3><p>All checks run on that photo, not on a moving target.</p></div>
+    <div class="ar">→</div>
+    <div class="card hl"><div class="icon"><svg><use href="#i-ship"/></svg></div><h3>Ship</h3><p>The same version goes out. Any later edit gets its own review.</p></div>
+  </div>
+  <p class="sub r" style="font-size:20px;margin-top:34px">Like a contract: <b>you sign the version you read</b>, not one that changed while you were reading.</p></div>
+  <div class="note">Technical term if asked: review on a frozen candidate.</div>
+</section>
+
+<!-- 18 DEPTH -->
+<section class="slide" data-sec="03 · How I work · Verify">
+  <div class="eyebrow r">Step 04 · Verify</div>
+  <h2 class="h md r">The review is as deep as the risk<span class="m">.</span></h2>
+  <div class="body" style="margin-top:34px"><div style="display:grid;grid-template-columns:1fr 1.15fr;gap:40px">
+    <div class="gauge r">
+      <div class="lv"><span class="nm">Low</span><div><div class="bars"><i class="on"></i><i></i><i></i><i></i></div><p>A quick structural check</p></div></div>
+      <div class="lv"><span class="nm">Medium</span><div><div class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></div><p>The one question that matters most</p></div></div>
+      <div class="lv" style="border-color:var(--mintln)"><span class="nm">High</span><div><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p>All four questions, plus an independent reviewer</p></div></div>
+    </div>
+    <div class="r" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start">
+      <div class="lens"><div class="t">Risk</div><p>What can go wrong, and who is affected?</p></div>
+      <div class="lens"><div class="t">Resilience</div><p>If something fails, does it recover?</p></div>
+      <div class="lens"><div class="t">Readability</div><p>Can the team maintain it in six months?</p></div>
+      <div class="lens"><div class="t">Reliability</div><p>Does it work every time, not just sometimes?</p></div>
+    </div>
+  </div>
+  <p class="sub r" style="font-size:18px;margin-top:24px">The full review only runs where it matters, so <b>low-risk changes do not pay for it</b> in time or tokens.</p></div>
+  <div class="note">The four questions are the 4R review lenses. High risk means data, security, payments, or code other teams depend on.</div>
+</section>
+
+<!-- 19 REMEMBER -->
+<section class="slide" data-sec="03 · How I work · Remember">
+  <div class="eyebrow r">Step 05 · Remember</div>
+  <h2 class="h r">Every task leaves the team smarter<span class="m">.</span></h2>
+  <div class="body" style="margin-top:28px"><div style="display:grid;grid-template-columns:1.45fr 1fr;gap:40px;align-items:center">
+    <div class="r">
+      <svg class="cycle" viewBox="0 10 640 340" role="img" aria-label="A loop: do the work, save what we learned, start the next task smarter, and repeat">
+        <defs>
+          <radialGradient id="cyc-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4ce0c0" stop-opacity=".10"/><stop offset="100%" stop-color="#4ce0c0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="300" cy="200" r="115" fill="url(#cyc-glow)"/>
+        <circle cx="300" cy="200" r="115" fill="none" stroke="#4ce0c0" stroke-opacity=".55" stroke-width="1.5"/>
+        <g fill="#4ce0c0" stroke="#0a0a0b" stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+          <path d="M-6 -7 L8 0 L-6 7 Z" transform="translate(399.6 142.5) rotate(60)"/>
+          <path d="M-6 -7 L8 0 L-6 7 Z" transform="translate(300 315) rotate(180)"/>
+          <path d="M-6 -7 L8 0 L-6 7 Z" transform="translate(200.4 142.5) rotate(300)"/>
+        </g>
+        <text x="300" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="2.5" fill="#4ce0c0">KNOWLEDGE</text>
+        <text x="300" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="2.5" fill="#4ce0c0">COMPOUNDS</text>
+        <g>
+          <circle cx="300" cy="85" r="20" fill="#0a0a0b" stroke="#4ce0c0" stroke-width="1.5"/>
+          <text x="300" y="89.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#4ce0c0">01</text>
+          <text x="300" y="34" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="21" fill="#fff3ee">Do the work</text>
+          <text x="300" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" letter-spacing="1" fill="#9a9aa3">plan · build · verify</text>
+        </g>
+        <g>
+          <circle cx="399.6" cy="257.5" r="20" fill="#4ce0c0"/>
+          <text x="399.6" y="262" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0a0a0b">02</text>
+          <text x="434" y="256" font-family="Fraunces, Georgia, serif" font-size="21" fill="#fff3ee">Save what we learned</text>
+          <text x="434" y="277" font-family="JetBrains Mono, monospace" font-size="11.5" letter-spacing="1" fill="#9a9aa3">decisions · fixes · rules</text>
+        </g>
+        <g>
+          <circle cx="200.4" cy="257.5" r="20" fill="#0a0a0b" stroke="#4ce0c0" stroke-width="1.5"/>
+          <text x="200.4" y="262" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#4ce0c0">03</text>
+          <text x="166" y="256" text-anchor="end" font-family="Fraunces, Georgia, serif" font-size="21" fill="#fff3ee">Start smarter</text>
+          <text x="166" y="277" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11.5" letter-spacing="1" fill="#9a9aa3">memory read first</text>
+        </g>
+      </svg>
+      <p class="small" style="font-size:16px;margin-top:6px;max-width:560px">Less repeated context means <b>fewer tokens</b>: memory is searched as short previews first, full detail only when needed.</p>
+    </div>
+    <div class="r">
+      <div class="label" style="margin-bottom:14px">What is kept</div>
+      <div class="kept"><div class="y">Decisions and why we made them</div><div class="y">Bugs fixed and their root cause</div><div class="y">Team rules and conventions</div></div>
+      <div class="label mute" style="margin:24px 0 14px">What is not</div>
+      <div class="kept"><div class="n">Chat transcripts</div><div class="n">Routine progress updates</div></div>
+    </div>
+  </div></div>
+  <div class="note">Each session also ends with a short handoff: goal, findings, work done, next steps. Anyone, person or agent, can continue from there.</div>
+</section>
+
+<!-- 20 CONTROL -->
+<section class="slide" data-sec="03 · How I work">
+  <div class="eyebrow r">Who is in charge</div>
+  <h2 class="h r">The autopilot flies.<br>I make the decisions<span class="m">.</span></h2>
+  <div class="body"><div class="states r">
+    <span class="state"><i></i>Working</span><span class="sep">→</span>
+    <span class="state"><i></i>Checking</span><span class="sep">→</span>
+    <span class="state"><i></i>Ready</span><span class="sep">or</span>
+    <span class="state you"><i></i>Needs your decision</span>
+  </div>
+  <div class="g3" style="margin-top:36px">
+    <div class="card r"><div class="label">Real decisions only</div><p style="margin-top:10px;color:var(--ink2)">Agents solve what they can and escalate only genuine choices.</p></div>
+    <div class="card r"><div class="label">Final say is human</div><p style="margin-top:10px;color:var(--ink2)">Publishing and releasing are never automatic. I decide.</p></div>
+    <div class="card r"><div class="label">Safety by default</div><p style="margin-top:10px;color:var(--ink2)">Anything destructive asks first. Secrets are off limits.</p></div>
+  </div></div>
+  <div class="note">The next step is decided by a program reading the actual state, not by a model guessing. That is what makes it predictable.</div>
+</section>
+
+<!-- 20b EFFICIENCY -->
+<section class="slide" data-sec="03 · How I work">
+  <div class="eyebrow r">Efficiency</div>
+  <h2 class="h r">Spend tokens where the risk is<span class="m">.</span></h2>
+  <p class="sub r" style="margin-top:14px">Less waste, same rigor. Effort follows risk instead of habit.</p>
+  <div class="body" style="margin-top:36px"><div class="g3">
+    <div class="card r"><div class="label">Small tasks</div><div class="effbig">3× cheaper</div><p>Done directly, without a team of agents. $0.34 down to $0.11, and 4× faster.</p></div>
+    <div class="card r"><div class="label">Parallel work</div><div class="effbig">2.6× faster</div><p>Independent pieces launched together: 989 s down to 373 s.</p></div>
+    <div class="card r"><div class="label">Reviews</div><div class="effbig">By risk</div><p>The full review only for high-risk changes. Everything else gets a lighter check.</p></div>
+  </div>
+  <div class="proof r"><span class="label">And quality holds</span><span>A high-risk data migration was accepted on the <b>first review round</b>, with one independent verifier.</span></div></div>
+  <div class="credit">Benchmarks published by the Gentle AI project</div>
+  <div class="note">Frame: the goal is not the cheapest agent run, it is no wasted effort. If you have your own numbers from these six months, mention them here; they are more convincing than the project's benchmarks.</div>
+</section>
+
+<!-- 21 TEAM -->
+<section class="slide" data-sec="04 · Bringing it to a team">
+  <div class="eyebrow r">04 · Bringing it to a team</div>
+  <h2 class="h md r">A team can adopt this step by step,<br>earning trust at each stage<span class="m">.</span></h2>
+  <div class="body" style="justify-content:flex-end"><div class="stairs r">
+    <div class="stair" style="height:44%"><div class="k">01</div><h3>Read only</h3><p>Agents explore and propose. Zero risk.</p></div>
+    <div class="stair" style="height:58%"><div class="k">02</div><h3>Small tasks</h3><p>Fixes, with a person reviewing every piece.</p></div>
+    <div class="stair" style="height:72%"><div class="k">03</div><h3>Shared memory</h3><p>The team's decisions and rules in one place.</p></div>
+    <div class="stair" style="height:86%"><div class="k">04</div><h3>Full features</h3><p>Planned work, parallel agents, risk-based review.</p></div>
+    <div class="stair" style="height:100%;border-color:var(--mintln);background:linear-gradient(180deg,rgba(76,224,192,.07),var(--s1))"><div class="k">05</div><h3>Measure</h3><p>Cycle time, defects and cost, before and after. Decide with data.</p></div>
+  </div></div>
+  <div class="note">Each stage only starts when the previous one has proven itself. No big-bang rollout.</div>
+</section>
+
+<!-- 22 CLOSE -->
+<section class="slide center" data-sec="">
+  <div class="chrome"><span class="brand">Ezequiel Gonzalez<i>.</i></span><span class="sec">Thank you</span></div>
+  <div class="eyebrow r">In one sentence</div>
+  <p class="quote r" style="font-size:58px">Plan the problem. Challenge the plan.<br>Verify the result. <span class="m">Keep what we learned.</span></p>
+  <div class="r" style="margin-top:60px;display:flex;gap:48px;align-items:center">
+    <div style="font-family:var(--serif);font-size:34px">Questions?</div>
+  </div>
+  <div class="note">Offer a live demo of the real setup if there is time left.</div>
+</section>
+
+</div></div>
+
+<div id="progress"></div>
+<div id="notes"><div class="lb">SPEAKER NOTES</div><div id="ntxt"></div></div>
+<div id="nav"><button id="prevBtn" type="button" aria-label="Previous slide">&#8249;</button><button id="nextBtn" type="button" aria-label="Next slide">&#8250;</button></div>
+<div id="hint">← → navigate · F fullscreen · N notes</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'),cur=0,total=slides.length,notesOn=false;
+  slides.forEach(function(s,i){
+    if(!s.querySelector('.chrome')){
+      var c=document.createElement('div');c.className='chrome';
+      c.innerHTML='<span class="brand">Ezequiel Gonzalez<i>.</i></span><span class="sec">'+(s.dataset.sec||'')+'</span>';
+      s.insertBefore(c,s.firstChild);
+    }
+    var p=document.createElement('div');p.className='pageno';
+    p.textContent=String(i+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    s.appendChild(p);
+  });
+  function fit(){var k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+k+')';}
+  function show(i){
+    cur=Math.max(0,Math.min(total-1,i));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===cur);});
+    document.getElementById('progress').style.width=((cur+1)/total*100)+'%';document.getElementById('prevBtn').disabled=cur===0;document.getElementById('nextBtn').disabled=cur===total-1;
+    var n=slides[cur].querySelector('.note');
+    document.getElementById('ntxt').textContent=n?n.textContent:'';
+    try{if(location.protocol!=='file:'&&history.replaceState)history.replaceState(null,'','#'+(cur+1));}catch(err){}
+  }
+  function next(){show(cur+1);} function prev(){show(cur-1);}
+  addEventListener('keydown',function(e){
+    var k=e.key;
+    if(['ArrowRight','PageDown',' ','Enter'].indexOf(k)>-1){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].indexOf(k)>-1){e.preventDefault();prev();}
+    else if(k==='Home')show(0); else if(k==='End')show(total-1);
+    else if(k==='f'||k==='F'){try{if(!document.fullscreenElement){var q=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(q&&q.catch)q.catch(function(){});}else if(document.exitFullscreen){document.exitFullscreen();}}catch(err){}}
+    else if(k==='n'||k==='N'){notesOn=!notesOn;document.getElementById('notes').style.display=notesOn?'block':'none';}
+  });
+  var tx=null;
+  addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40){d<0?next():prev();}tx=null;});
+  document.getElementById('prevBtn').addEventListener('click',function(e){e.stopPropagation();prev();});document.getElementById('nextBtn').addEventListener('click',function(e){e.stopPropagation();next();});addEventListener('resize',fit);
+  setTimeout(function(){var h=document.getElementById('hint');if(h)h.style.opacity=0;},6000);
+  var s=NaN;try{s=parseInt((location.hash||'').slice(1),10);}catch(err){}
+  fit();show(isNaN(s)?0:s-1);
+})();
+</script>
+</body>
 </html>
