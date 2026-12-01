@@ -170,8 +170,25 @@ b{color:var(--ink);font-weight:600}
 .strip .s p{font-size:15px;color:var(--mute);line-height:1.5}
 
 /* snapshot */
-.snap{display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;align-items:center}
-.snap .ar{text-align:center;font-family:var(--mono);color:var(--mint);font-size:20px}
+.snap{position:relative;display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;align-items:stretch}
+/* verify steps: cards reveal one by one, connectors draw, one snapshot travels unchanged */
+.snap .card{transition:opacity .4s .35s,transform .4s .35s cubic-bezier(.2,.7,.2,1)}
+.snap .card:not(.on){opacity:0;transform:translateY(8px);transition-delay:0s}
+.snap .ar{position:relative;align-self:center;height:1px;margin:0 8px;background:var(--mint);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.snap .ar::after{content:"";position:absolute;right:-1px;top:-4px;border:4.5px solid transparent;border-left:7px solid var(--mint);border-right:0}
+.snap .ar.on{transform:scaleX(1)}
+.snap .checks{display:flex;gap:14px;margin-top:16px;font-family:var(--mono);font-size:13px;color:var(--mint)}
+.snap .checks span{opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.snap .card.on .checks span{opacity:1;transform:none}
+.snap .card.on .checks span:nth-child(1){transition-delay:1.05s}.snap .card.on .checks span:nth-child(2){transition-delay:1.25s}.snap .card.on .checks span:nth-child(3){transition-delay:1.45s}
+.snap .shot{position:absolute;top:-15px;left:calc((100% - 96px) / 6);transform:translateX(-50%);padding:5px 11px;border:1px solid var(--mint);border-radius:6px;background:var(--bg);font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--mint);white-space:nowrap;transition:left .7s .35s cubic-bezier(.16,1,.3,1),background .3s,color .3s}
+.snap .shot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:1px}
+.snap .shot.ghost{opacity:0;border-style:dashed;transition:opacity .4s .5s}
+.snap .ghost.on{opacity:.4}
+.snap .card.c1.on~.shot.live{left:calc((100% - 96px) / 2 + 48px)}
+.snap .card.c2.on~.shot.live{left:calc((100% - 96px) * 5 / 6 + 96px);background:var(--mint);color:var(--bg);transition-delay:.35s,1s,1s}
+.snap .card.c2.on~.shot.live::before{background:var(--bg)}
+@media (prefers-reduced-motion: reduce){.snap .card,.snap .ar,.snap .checks span,.snap .shot{transition:none!important}}
 
 /* gauge */
 .gauge{display:flex;flex-direction:column;gap:12px}
@@ -193,6 +210,36 @@ b{color:var(--ink);font-weight:600}
 .state.you{border-color:var(--mint);color:var(--ink);background:var(--mintbg)}
 .state.you i{background:var(--mint);box-shadow:0 0 12px var(--mint)}
 .sep{color:var(--dim);font-family:var(--mono)}
+/* autopilot fork: a dot travels Working -> Checking, then branches to Ready or to the human */
+.fork{--hum:#ff7a4d;position:relative;width:830px;height:130px}
+.fork .state{position:absolute;height:50px;transform:translateY(-50%);transition:opacity .4s .45s,border-color .3s,background .3s,color .3s}
+.fork .state:not(.on){opacity:0;transition-delay:0s}
+.fork .st-work{left:0;top:65px;width:170px}
+.fork .st-check{left:250px;top:65px;width:180px}
+.fork .st-ready{left:540px;top:25px;width:170px}
+.fork .st-you{left:540px;top:105px;width:290px;border-color:var(--line2);background:var(--s1);color:var(--ink2)}
+.fork .state i{transition:background .3s .45s,box-shadow .3s .45s}
+.fork .state.cur{border-color:var(--mintln)}
+.fork .state.cur i{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.fork .st-you.cur{border-color:var(--hum);background:rgba(255,122,77,.08);color:var(--ink);animation:hum 1.6s .9s ease-out infinite}
+.fork .st-you.cur i{background:var(--hum);box-shadow:0 0 12px var(--hum)}
+@keyframes hum{0%{box-shadow:0 0 0 0 rgba(255,122,77,.45)}70%,100%{box-shadow:0 0 0 14px rgba(255,122,77,0)}}
+.fork svg{position:absolute;inset:0;width:830px;height:130px;overflow:visible}
+.fork path{fill:none;stroke:var(--mint);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s cubic-bezier(.16,1,.3,1)}
+.fork path.hum{stroke:var(--hum)}
+.fork path.on{stroke-dashoffset:0}
+.fork .lbl{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.08em;white-space:nowrap;opacity:0;transition:opacity .3s .3s}
+.fork .lbl.on{opacity:.85}
+.fork .lbl-ready{left:438px;top:16px;color:var(--mint)}
+.fork .lbl-you{left:438px;top:102px;color:var(--hum)}
+.fork .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);opacity:0;pointer-events:none}
+.fork .dot.hum{background:var(--hum);box-shadow:0 0 12px var(--hum)}
+.fork .d1{left:170px;top:65px;--dx:80px;--dy:0px}
+.fork .d2{left:430px;top:65px;--dx:110px;--dy:-40px}
+.fork .d3{left:430px;top:65px;--dx:110px;--dy:40px}
+.fork .dot.cur{animation:travel .6s cubic-bezier(.45,0,.25,1) both}
+@keyframes travel{0%{opacity:0;transform:none}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@media (prefers-reduced-motion: reduce){.fork *{transition:none!important;animation:none!important}}
 
 /* stairs */
 .stairs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:end;height:330px}
@@ -286,6 +333,11 @@ b{color:var(--ink);font-weight:600}
 
 
 @media print{
+  .fork .state,.fork .lbl{opacity:1!important}
+  .fork path{stroke-dashoffset:0!important}
+  .fork .dot{display:none}
+  .snap .card,.snap .checks span{opacity:1!important;transform:none!important}
+  .snap .ar{transform:scaleX(1)!important}
   html,body{overflow:visible;background:var(--bg)}
   #viewport{position:static;display:block}
   #stage{transform:none!important}
@@ -586,12 +638,14 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="03 · How I work · Verify">
   <div class="eyebrow r">Step 04 · Verify</div>
   <h2 class="h r">What gets reviewed is exactly what ships<span class="m">.</span></h2>
-  <div class="body"><div class="snap r">
-    <div class="card"><div class="icon"><svg><use href="#i-camera"/></svg></div><h3>Freeze</h3><p>The exact version is locked, like taking a photo.</p></div>
-    <div class="ar">→</div>
-    <div class="card"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>Review</h3><p>All checks run on that photo, not on a moving target.</p></div>
-    <div class="ar">→</div>
-    <div class="card hl"><div class="icon"><svg><use href="#i-ship"/></svg></div><h3>Ship</h3><p>The same version goes out. Any later edit gets its own review.</p></div>
+  <div class="body"><div class="snap r" data-steps="2">
+    <div class="card" data-step="0"><div class="icon"><svg><use href="#i-camera"/></svg></div><h3>Freeze</h3><p>The exact version is locked, like taking a photo.</p></div>
+    <div class="ar" data-step="1" aria-hidden="true"></div>
+    <div class="card c1" data-step="1"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>Review</h3><p>All checks run on that photo, not on a moving target.</p><div class="checks"><span>✓ tests</span><span>✓ build</span><span>✓ review</span></div></div>
+    <div class="ar" data-step="2" aria-hidden="true"></div>
+    <div class="card hl c2" data-step="2"><div class="icon"><svg><use href="#i-ship"/></svg></div><h3>Ship</h3><p>The same version goes out. Any later edit gets its own review.</p></div>
+    <div class="shot ghost" data-step="1" aria-hidden="true">a3f9c2</div>
+    <div class="shot live" aria-label="Snapshot a3f9c2">a3f9c2</div>
   </div>
   <p class="sub r" style="font-size:20px;margin-top:34px">Like a contract: <b>you sign the version you read</b>, not one that changed while you were reading.</p></div>
 </section>
@@ -669,11 +723,21 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="03 · How I work">
   <div class="eyebrow r">Who is in charge</div>
   <h2 class="h r">The autopilot flies.<br>I make the decisions<span class="m">.</span></h2>
-  <div class="body"><div class="states r">
-    <span class="state"><i></i>Working</span><span class="sep">→</span>
-    <span class="state"><i></i>Checking</span><span class="sep">→</span>
-    <span class="state"><i></i>Ready</span><span class="sep">or</span>
-    <span class="state you"><i></i>Needs your decision</span>
+  <div class="body"><div class="fork r" data-steps="3">
+    <svg viewBox="0 0 830 130" aria-hidden="true">
+      <path data-step="1" pathLength="1" d="M170,65 H250"/>
+      <path data-step="2" pathLength="1" d="M430,65 L540,25"/>
+      <path data-step="3" pathLength="1" class="hum" d="M430,65 L540,105"/>
+    </svg>
+    <span class="lbl lbl-ready" data-step="2" aria-hidden="true">checks pass</span>
+    <span class="lbl lbl-you" data-step="3" aria-hidden="true">real choice</span>
+    <span class="state st-work" data-step="0"><i></i>Working</span>
+    <span class="state st-check" data-step="1"><i></i>Checking</span>
+    <span class="state st-ready" data-step="2"><i></i>Ready</span>
+    <span class="state st-you" data-step="3"><i></i>Needs your decision</span>
+    <span class="dot d1" data-step="1" aria-hidden="true"></span>
+    <span class="dot d2" data-step="2" aria-hidden="true"></span>
+    <span class="dot d3 hum" data-step="3" aria-hidden="true"></span>
   </div>
   <div class="g3" style="margin-top:36px">
     <div class="card r"><div class="label">Real decisions only</div><p style="margin-top:10px;color:var(--ink2)">Agents solve what they can and escalate only genuine choices.</p></div>
