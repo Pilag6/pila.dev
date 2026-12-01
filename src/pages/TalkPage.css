@@ -1,0 +1,158 @@
+.talk-gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: #0a0a0b;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    color: #fff3ee;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.talk-card {
+    width: 100%;
+    max-width: 440px;
+}
+
+.talk-brand {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: #d1d1d3;
+    margin-bottom: 56px;
+}
+
+.talk-brand i,
+.talk-card h1 span {
+    color: #4ce0c0;
+    font-style: normal;
+}
+
+.talk-eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #4ce0c0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.talk-eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: #4ce0c0;
+}
+
+.talk-card h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.talk-sub {
+    color: #9a9aa3;
+    font-size: 16px;
+    line-height: 1.55;
+    margin: 16px 0 32px;
+}
+
+.talk-card label {
+    display: block;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9a9aa3;
+    margin-bottom: 10px;
+}
+
+.talk-card input {
+    width: 100%;
+    height: 52px;
+    border-radius: 14px;
+    border: 1px solid #2e2e33;
+    background: #111113;
+    color: #fff3ee;
+    font-size: 16px;
+    padding: 0 18px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.talk-card input:focus {
+    border-color: #4ce0c0;
+}
+
+.talk-card button {
+    margin-top: 16px;
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: #3ba891;
+    color: #0a0a0b;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.talk-card button:hover {
+    background: #4ce0c0;
+}
+
+.talk-card button:focus-visible,
+.talk-card input:focus-visible {
+    outline: 2px solid #4ce0c0;
+    outline-offset: 2px;
+}
+
+.talk-error {
+    margin: 14px 0 0;
+    color: #f2a3a5;
+    font-size: 14px;
+}
+
+.talk-back {
+    display: inline-block;
+    margin-top: 40px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: #5f5f67;
+    text-decoration: none;
+}
+
+.talk-back:hover {
+    color: #d1d1d3;
+}
+
+.talk-frame {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    border: 0;
+    background: #050506;
+}
+
+.talk-loading {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0b;
+    color: #9a9aa3;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+}

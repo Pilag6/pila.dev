@@ -4,6 +4,7 @@ import DevelopmentNotesPage from "./pages/DevelopmentNotesPage.jsx";
 import SignalShowcase from "./redesign/SignalShowcase.jsx";
 import CaseStudy from "./redesign/CaseStudy.jsx";
 import NotFound from "./redesign/NotFound.jsx";
+import TalkPage from "./pages/TalkPage.jsx";
 import "./App.css";
 
 function App() {
@@ -35,6 +36,8 @@ function App() {
                         </div>
                     }
                 />
+                {/* Password-protected talk */}
+                <Route path="/talks/ai-agents" element={<TalkPage />} />
                 <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
