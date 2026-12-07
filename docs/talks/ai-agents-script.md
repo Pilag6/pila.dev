@@ -91,13 +91,9 @@ With Engram, that decision is written in the notebook, together with why we made
 
 Same with bugs. If we fixed a time zone bug in the date filter, the root cause is saved. Next time something similar appears, the agent already knows where to look.
 
-[Your real story: a time memory saved you from repeating yourself.]
-
 **So what does that mean for a team?** Think about onboarding. Think about someone going on holiday for two weeks. Today, a lot of team knowledge lives in people's heads or in old Slack threads. With this, it lives in one place that every agent, and every person, can use.
 
 ### Slide 8 · Gentle AI, the playbook (1 min 30 s)
-
-*On screen: two cards, how work is done and how it is checked.*
 
 The playbook answers two questions that every good engineering team answers, but that AI agents never ask themselves.
 
@@ -109,8 +105,6 @@ Two small details I love: it works with seventeen different AI agents, so we're 
 
 ### Slide 9 · Gentle Shell, the cockpit (2 min)
 
-*On screen: an illustration of the workspace.*
-
 And this is the cockpit. This is an illustration of what I see while I work.
 
 Look at the four cards. One agent is exploring the code, and notice it says read-only: it can look, it cannot touch. Two agents are writing in parallel, one the component, one the tests. And the verifier is waiting. It will check the work when the writers are done, and it didn't write any of it.
@@ -120,6 +114,8 @@ For each agent I see the tokens and the cost, live. So I always know what I'm sp
 And below, every change, line by line. Here the agent replaced a line that only took the first review's score with one that calculates the average. Small thing. But I see it, before anything is kept.
 
 The feeling is like this: I'm not a person typing code anymore. I'm a pilot, with all the instruments in front of me. And that's exactly where an engineering lead should be.
+
+---
 
 ## Part 3 · How I work
 
@@ -132,8 +128,6 @@ Imagine a product manager comes to me with this: "Travellers don't read 500 revi
 Let's follow that request, from the first sentence to production.
 
 ### Slide 11 · Organic-Driven Development (2 min 30 s)
-
-*On screen: a line from less process to more process, with ODD in the middle.*
 
 But before we start building, I owe you an explanation.
 
@@ -159,13 +153,9 @@ How does it decide? Three simple questions.
 
 If it's understood, low risk and easy to resume, we just do it. If not, we plan it, we write it down, and we review it carefully.
 
-And this isn't theory. The team behind Gentle AI first had a spec-driven workflow, heavy specs for everything. They measured it, and replaced it with ODD. Since version 4, it's the only workflow.
-
-Everything you'll see next, the five steps, the hospital, the reviews, is ODD in practice.
+And this isn't theory. Everything you'll see next, the five steps, the hospital, the reviews, is ODD in practice.
 
 ### Slide 12 · Five steps (1 min)
-
-*On screen: Plan, Challenge, Build, Verify, Remember.*
 
 Every request I handle goes through the same five steps. Our hotel reviews summary will too.
 
@@ -174,8 +164,6 @@ I **plan** what we want. I **challenge** that plan, hard, before anything is bui
 Notice something: four of these five steps are about thinking, not typing. That's the shift. The typing is cheap now. The thinking is where the value is.
 
 ### Slide 13 · I plan the problem, not the code (2 min)
-
-*On screen: the spec for the hotel reviews summary.*
 
 Step one. And the first thing I do is not open the code. It's this. A spec.
 
@@ -193,8 +181,6 @@ Last thing: this spec is kept word for word. When the work passes from one agent
 
 ### Slide 14 · Like a hospital (1 min 30 s)
 
-*On screen: small change vs big change, and "3× cheaper".*
-
 Now, the same morning, someone reports a typo in a button. "Bok now" instead of "Book now".
 
 Should that go through the same process as our reviews summary? Of course not.
@@ -209,11 +195,7 @@ And this is not just common sense, it's measurable. A small fix done directly is
 
 ### Slide 15 · I try to break the plan (2 min 30 s)
 
-*On screen: four questions.*
-
 Now the agent comes back with a plan for the reviews summary. And here is where most people just say "looks good, go". I don't. This is the moment I try to break it.
-
-[This is your strongest slide. Slow down. This is where they see your judgment.]
 
 **Question one: how could this fail?** I ask the agent to argue against its own plan. And it finds something: the plan calculates the summary in the browser. With 500 reviews, on a slow phone, that's going to be slow. We'd break our own 1.2 second budget.
 
@@ -229,8 +211,6 @@ And until I approve it, the agents can only read. Not a single line of code chan
 
 ### Slide 16 · Agents build, tests prove (1 min 30 s)
 
-*On screen: tests first, parallel only when it pays, small pieces.*
-
 Only now do we build.
 
 And we start with tests. Before the code exists, we write down what "working" means. For our summary: it never shows a score that isn't in the data. It works when a hotel has zero reviews. It works in right-to-left languages like Arabic.
@@ -242,8 +222,6 @@ Here, two agents work in parallel: one builds the component, one builds the test
 And the work comes in small pieces, about 400 lines each. Why? Because a 3,000 line change, nobody really reviews. People scroll and approve. 400 lines, a human can actually read and understand.
 
 ### Slide 17 · Gentle Design: options first, then build (2 min 30 s)
-
-*On screen: a design canvas with three options, a comment pin, and four steps.*
 
 Now, we're a frontend team. So let's talk about the screen itself. This is Gentle Design, and honestly, it's my favourite part.
 
@@ -263,8 +241,6 @@ Let me walk you through this picture.
 
 ### Slide 18 · What gets reviewed is exactly what ships (1 min 30 s)
 
-*On screen: freeze, review, ship.*
-
 So the summary is built. Now we check it. And there's one idea here I really want you to take away.
 
 Imagine you're signing a contract. You read it carefully, page by page. And while you're reading, the other side keeps changing paragraphs. Would you sign it? Of course not.
@@ -276,8 +252,6 @@ So before any review, the exact version is frozen. Like taking a photo. All the 
 **What gets reviewed is what ships.** No surprises in production.
 
 ### Slide 19 · The review is as deep as the risk (2 min)
-
-*On screen: low, medium, high, and four questions.*
 
 And how deep is that review? Remember the hospital: it depends on the risk.
 
@@ -299,11 +273,13 @@ And the beautiful part: the button typo never pays for any of this. The heavy re
 
 ### Slide 20 · Every task leaves the team smarter (1 min 30 s)
 
-*On screen: the loop.*
-
 The summary is live. Done? Not yet. There's one last step, and it's the one that makes this system get better over time.
 
-We save what we learned. Three things from our example: "Summaries never show a score that isn't in the data." "For lists of reviews on mobile, use the summary prepared on the server." And the product decision about negative points.
+We save what we learned. 
+Three things from our example: 
+- "Summaries never show a score that isn't in the data." 
+- "For lists of reviews on mobile, use the summary prepared on the server." 
+- "And the product decision about negative points."
 
 Now, two months later, someone asks for a similar summary, but for hotel amenities. The agent reads the notebook first. It already knows the rules. It doesn't make the same mistake we almost made. It starts where we finished.
 
@@ -313,21 +289,20 @@ And because agents don't need everything explained again, we also use fewer toke
 
 ### Slide 21 · The autopilot flies, I make the decisions (1 min 30 s)
 
-*On screen: four states.*
-
 Now, you might be thinking: "This sounds like a lot of autonomy. Who is actually in control?"
 
 Great question. Think of a modern plane. The autopilot does most of the flying. But the pilot decides where to go, when to land, and what to do when something unexpected happens.
 
 That's exactly my role. The system always shows one of four states: working, checking, ready, or "needs your decision". And that last one only appears for real decisions. Remember the question about negative points in reviews? That's a "needs your decision". Everything else, the agents handle.
 
-And some things are never automatic. Publishing, releasing: I decide. Anything destructive: it asks first. Passwords and secrets: off limits.
+And some things are never automatic. 
+Publishing, releasing: I decide. 
+Anything destructive: it asks first. 
+Passwords and secrets: off limits.
 
 **The autopilot flies. I make the decisions.**
 
 ### Slide 22 · Spend tokens where the risk is (2 min)
-
-*On screen: 3× cheaper, 2.6× faster, review by risk.*
 
 Let's talk about money for a second, because AI is not free.
 
@@ -335,19 +310,22 @@ The most common mistake I see is using the same heavy process for everything. It
 
 This system does the opposite. It spends tokens where the risk is.
 
-Small tasks, like our typo, are about three times cheaper when done directly. Independent work running in parallel is more than two and a half times faster. And the expensive, deep review only happens for high-risk changes, like our reviews summary.
+Small tasks, like our typo, are about three times cheaper when done directly. 
+Independent work running in parallel is more than two and a half times faster. 
+And the expensive, deep review only happens for high-risk changes, like our reviews summary.
 
-But the most important line is the one at the bottom. Being efficient doesn't mean cutting corners. In the project's own benchmark, a high-risk data migration passed on the first review round.
+Now, you might think: if it's cheaper and faster, it must be cutting corners. 
+It's not. 
+The savings come from small, safe tasks. 
+Risky changes still get the full review. 
 
 **Less waste, same rigor.**
 
-[If you have your own numbers, this is the place: monthly cost, how many tasks, how much time saved. One real number from you beats every benchmark.]
+---
 
 ## Part 4 · Bringing it to a team, and close
 
 ### Slide 23 · Step by step adoption (2 min)
-
-*On screen: five steps, like stairs.*
 
 At this point, a fair question is: "OK, this works for one person. Would it work for a whole team, without chaos?"
 
@@ -367,8 +345,6 @@ No big-bang rollout. No "from Monday everyone uses AI". Trust, built one step at
 
 ### Slide 24 · Close (2 min)
 
-*On screen: the one-sentence summary.*
-
 So, let's go back to where we started. That brilliant new hire with three bad habits.
 
 With memory, it doesn't forget. With a playbook, it doesn't improvise. With a cockpit and real reviews, it doesn't say "done" without proof.
@@ -377,16 +353,8 @@ And the whole thing fits in one sentence:
 
 **Plan the problem. Challenge the plan. Verify the result. Keep what we learned.**
 
-[Pause. Then make it about them.]
-
-trivago wants to become AI-native. I think that doesn't happen by giving everyone a license for an AI tool. It happens when a team has a way of working with AI that is fast, careful and repeatable. That's what I've spent the last months building, testing and refining on real work.
-
 That's what I'd love to bring to your team. Not just the tools, anyone can install those. The judgment to use them well, and the experience to help a team adopt them safely.
 
 Thank you. I'd love to hear your questions. And if we have a few minutes, I'm happy to show you the real thing, live.
 
 ---
-
-**Timing:** about 37 minutes as written. If you have 30, shorten slides 7, 17 and 22 to their first and last paragraphs. If you have 45, add a short live demo at the end.
-
-**Final tip:** don't memorise this word for word. Learn the story (the new hire, the hotel reviews, the plane) and the six signature lines. The rest will come naturally, in your own voice.

@@ -18,6 +18,8 @@
   --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* same selection colors as the site (.signal-root ::selection) */
+::selection{background:#4de1c1;color:#04130f}
 html,body{height:100%;background:#050506;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
 #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{width:1280px;height:720px;position:relative;transform-origin:center;background:var(--bg)}
@@ -280,7 +282,7 @@ b{color:var(--ink);font-weight:600}
 
 
 .effbig{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;color:var(--mint);margin:16px 0 12px;font-optical-sizing:none;font-variation-settings:"opsz" 36;white-space:nowrap}
-.proof{margin-top:22px;display:flex;align-items:center;gap:20px;padding:18px 24px;border:1px solid var(--mintln);border-radius:14px;background:var(--mintbg);font-size:18px;color:var(--ink2)}
+.proof{width:fit-content;margin:22px auto 0;display:flex;align-items:center;gap:20px;padding:18px 24px;border:1px solid var(--mintln);border-radius:14px;background:var(--mintbg);font-size:18px;color:var(--ink2)}
 .proof .label{white-space:nowrap}
 
 /* ODD spectrum */
@@ -350,7 +352,7 @@ b{color:var(--ink);font-weight:600}
 .mem .m-q{display:flex;gap:8px;padding:14px 16px 10px;color:var(--ink2)}
 .mem .m-q b{color:var(--mint);font-weight:500}
 .mem .m-q em{margin-left:auto;font-style:normal;color:var(--dim)}
-.mem .m-row{padding:10px 16px 10px 14px;border-left:2px solid transparent}
+.mem .m-row{position:relative;padding:10px 16px 10px 14px;border-left:2px solid transparent}
 .mem .m-row+.m-row{border-top:1px solid var(--line)}
 .mem .m-h{display:flex;gap:9px;align-items:baseline;white-space:nowrap}
 .mem .m-id{color:#5aa9b8}
@@ -365,10 +367,15 @@ b{color:var(--ink);font-weight:600}
 .slide.active .mem .m-q{animation-delay:.25s}
 .slide.active .mem .m-row:nth-child(3){animation-delay:.45s}.slide.active .mem .m-row:nth-child(4){animation-delay:.57s}
 .slide.active .mem .m-row:nth-child(5){animation-delay:.69s}.slide.active .mem .m-row:nth-child(6){animation-delay:.81s}
-.slide.active .mem .m-row.m-hit{animation:up .5s .45s cubic-bezier(.2,.7,.2,1) both,memhit .6s 1.2s both}
-.slide.active .mem .m-row.m-hit .m-tag{animation:up .4s 1.3s both}
-@keyframes memhit{to{background:var(--mintbg);border-left-color:var(--mint)}}
-@media (prefers-reduced-motion: reduce){.slide.active .mem .m-q,.slide.active .mem .m-row,.slide.active .mem .m-tag{animation:none}.mem .m-row.m-hit{background:var(--mintbg);border-left-color:var(--mint)}}
+/* focus highlight follows the in-slide step: #812 first, then #797 when the script reaches the bug */
+.mem .m-row.m-hit::before{content:"";position:absolute;top:0;bottom:0;left:-2px;right:0;background:var(--mintbg);border-left:2px solid var(--mint);opacity:0;transition:opacity .45s;pointer-events:none}
+.mem .m-row.m-hit.cur::before{opacity:1}
+.mem .m-row.m-hit .m-tag{transition:opacity .45s}
+.mem .m-row.m-hit:not(.cur) .m-tag{opacity:0}
+.slide.active:not(.stepped) .mem .m-row.m-hit.cur::before{animation:memhit .6s 1.2s both}
+.slide.active:not(.stepped) .mem .m-row.m-hit.cur .m-tag{animation:up .4s 1.3s both}
+@keyframes memhit{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.slide.active .mem .m-q,.slide.active .mem .m-row,.slide.active .mem .m-tag{animation:none}.mem .m-row.m-hit::before,.mem .m-row.m-hit .m-tag{transition:none;animation:none!important}}
 @media (prefers-reduced-motion: reduce){.slide.active .r{animation:none}}
 
 /* ---------- presenter UI ---------- */
@@ -426,7 +433,7 @@ b{color:var(--ink);font-weight:600}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
-  <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-ship" viewBox="0 0 24 24"><path d="M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4c0-4 1.5-7.5 4.5-10z"/><circle cx="12" cy="10" r="1.8"/><path d="M7.5 13l-3 3v3l3-1.5M16.5 13l3 3v3l-3-1.5M10 19.5l2 2.5 2-2.5"/></symbol>
   <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></symbol>
   <symbol id="i-split" viewBox="0 0 24 24"><path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/></symbol>
   <symbol id="i-slices" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></symbol>
@@ -508,11 +515,11 @@ b{color:var(--ink);font-weight:600}
       <li><span>Work <b>picks up where it stopped</b>, even days later or on another machine.</span></li>
     </ul>
     <!-- memory log: an agent searches before building, the saved decision comes back as the match -->
-    <div class="mem r" aria-label="Example Engram memory entries">
+    <div class="mem r" data-steps="1" aria-label="Example Engram memory entries">
       <div class="m-bar"><i></i><i></i><i></i><span>engram · hotel-reviews</span></div>
       <div class="m-q"><b>›</b> mem_search "long list performance"<em>1 match</em></div>
-      <div class="m-row m-hit"><div class="m-h"><span class="m-id">#812</span><span class="m-ty">[decision]</span><span class="m-t">Virtual scrolling above 200 items</span><span class="m-tag">match</span></div><div class="m-w"><b>Why</b> long review lists dropped frames on mid-range phones</div></div>
-      <div class="m-row"><div class="m-h"><span class="m-id">#797</span><span class="m-ty">[bugfix]</span><span class="m-t">Date filter broke in non-UTC time zones</span><span class="m-dt">Jun 03</span></div><div class="m-w"><b>Root cause</b> dates parsed as local time; normalised to UTC</div></div>
+      <div class="m-row m-hit" data-step="0"><div class="m-h"><span class="m-id">#812</span><span class="m-ty">[decision]</span><span class="m-t">Virtual scrolling above 200 items</span><span class="m-tag">match</span></div><div class="m-w"><b>Why</b> long review lists dropped frames on mid-range phones</div></div>
+      <div class="m-row m-hit" data-step="1"><div class="m-h"><span class="m-id">#797</span><span class="m-ty">[bugfix]</span><span class="m-t">Date filter broke in non-UTC time zones</span><span class="m-dt">Jun 03</span></div><div class="m-w"><b>Root cause</b> dates parsed as local time; normalised to UTC</div></div>
       <div class="m-row"><div class="m-h"><span class="m-id">#764</span><span class="m-ty">[rule]</span><span class="m-t">New components meet WCAG AA before review</span><span class="m-dt">May 28</span></div><div class="m-w"><b>Rule</b> keyboard, screen reader and contrast are part of done</div></div>
       <div class="m-row"><div class="m-h"><span class="m-id">#751</span><span class="m-ty">[session]</span><span class="m-t">Reviews summary card shipped</span><span class="m-dt">May 21</span></div><div class="m-w"><b>Next</b> reuse the server-prepared summary for amenities</div></div>
     </div>
@@ -578,7 +585,6 @@ b{color:var(--ink);font-weight:600}
     </div>
     <div class="sp-sizes r"><span class="label">ODD sizes every task by</span><span class="chip">Understanding</span><span class="chip">Risk</span><span class="chip">Resumability</span></div>
   </div>
-  <div class="credit">ODD is Gentle AI's only workflow since v4.0</div>
 </section>
 
 <!-- 11 JOURNEY -->
@@ -613,7 +619,6 @@ b{color:var(--ink);font-weight:600}
       <li><span>The spec is kept <b>word for word</b>, so the intent never gets lost.</span></li>
     </ul>
   </div></div>
-  <div class="credit">Example spec, illustrative</div>
 </section>
 
 <!-- 13 TRIAGE -->
@@ -821,8 +826,7 @@ b{color:var(--ink);font-weight:600}
     <div class="card r"><div class="label">Parallel work</div><div class="effbig">2.6× faster</div><p>Independent pieces launched together: 989 s down to 373 s.</p></div>
     <div class="card r"><div class="label">Reviews</div><div class="effbig">By risk</div><p>The full review only for high-risk changes. Everything else gets a lighter check.</p></div>
   </div>
-  <div class="proof r"><span class="label">And quality holds</span><span>A high-risk data migration was accepted on the <b>first review round</b>, with one independent verifier.</span></div></div>
-  <div class="credit">Benchmarks published by the Gentle AI project</div>
+  <div class="proof r"><span class="label">And quality holds</span></div></div>
 </section>
 
 <!-- 21 TEAM -->
@@ -877,6 +881,8 @@ b{color:var(--ink);font-weight:600}
   function setStep(s,n){
     if(reduceMotion)n=maxStep(s);
     s.dataset.step=n;
+    // once a slide has stepped, entrance-only animations must not replay on the way back
+    if(n>0)s.classList.add('stepped');
     [].forEach.call(s.querySelectorAll('[data-step]'),function(el){
       var k=parseInt(el.dataset.step,10);
       el.classList.toggle('on',k<=n);el.classList.toggle('cur',k===n);
@@ -888,6 +894,7 @@ b{color:var(--ink);font-weight:600}
   function updateNav(){document.getElementById('nextBtn').disabled=cur===total-1&&stepOf(slides[cur])>=maxStep(slides[cur]);}
   function show(i,complete){
     cur=Math.max(0,Math.min(total-1,i));
+    slides[cur].classList.remove('stepped');
     setStep(slides[cur],complete?maxStep(slides[cur]):0);
     slides.forEach(function(s,k){s.classList.toggle('active',k===cur);});
     document.getElementById('progress').style.width=((cur+1)/total*100)+'%';document.getElementById('prevBtn').disabled=cur===0;updateNav();
