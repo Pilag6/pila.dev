@@ -1,33 +1,8 @@
 # Speaker script: Building software with AI agents
 
-Script for the talk at [`/talks/ai-agents`](https://pilagonzalez.com/talks/ai-agents) (24 slides).
-
-This is not a description of the slides. It is a story you tell, with one example that runs from start to finish, so someone who has never heard of this system understands it and wants it. About 37 minutes of talking. Words in [brackets] are notes for you, not for saying.
-
-## Before you start
-
-**The goal of this talk is not to explain tools. It is to make them think: "I want this in my team, and I want him to bring it."** Every part ends by answering one question for them: what do we get?
-
-**The thread.** From slide 12 on, follow one feature through the whole process: a summary of hotel reviews for travellers. Keep coming back to it. People forget concepts; they remember stories.
-
-**Your signature lines.** Repeat them. By the end they should be able to say them back to you.
-
-- "The model matters less than the system around it."
-- "Small stays small."
-- "A plan is the cheapest thing to fix."
-- "What gets reviewed is what ships."
-- "Less waste, same rigor."
-- "The autopilot flies. I make the decisions."
-
-**Handy bridges between slides:** "And here is where it gets interesting." · "Let me make this concrete." · "So what does that mean for a team?" · "Now, you might be thinking..." · "Remember our hotel reviews?"
-
-**Your real stories.** Prepare three short ones from your last six months, 30 seconds each: a time the system caught a mistake before you did, a task that took a fraction of the time it used to, and a time memory saved you from repeating something. Real stories sell more than any benchmark.
-
 ## Opening
 
 ### Slide 1 · Cover (1 min)
-
-*On screen: the title.*
 
 Thank you for adapting this conversation. Honestly, it says a lot about trivago that you did.
 
@@ -35,15 +10,16 @@ Let me start with a quick confession. I have been building software for more tha
 
 But I learned something on the way. Giving AI to engineers is easy. Getting reliable, high-quality software out of it, every day, is not. That is what today is about.
 
-I am not here to show you a tool. I am here to show you a way of working. One that I think could make a frontend team faster, cheaper to run, and, this is the part people don't expect, more careful than before.
+I am not here to show you a tool. I am here to show you a way of working, a system. One that I think could make a frontend team faster, cheaper to run, and, this is the part people don't expect, more careful than before.
 
 ### Slide 2 · Agenda (30 s)
 
-*On screen: four parts.*
-
 I'll keep it simple. Four parts.
 
-Why AI agents on their own are not enough. The three tools I use, in plain words. How I actually work, and I'll follow one real feature from idea to production so you can see every step. And how a team could adopt this without any big risk.
+Why AI agents on their own are not enough. 
+The three tools I use, in plain words. 
+How I actually work, and I'll follow one real feature from idea to production so you can see every step. 
+And how a team could adopt this without any big risk.
 
 And please, interrupt me. This works much better as a conversation.
 
@@ -51,7 +27,7 @@ And please, interrupt me. This works much better as a conversation.
 
 ### Slide 3 · A brilliant new hire with three bad habits (2 min)
 
-*On screen: three cards.*
+What I found, after only a couple of years of coding with AI, is this. Without the right system, three bad habits show up. And any one of them can break everything. 
 
 Let me describe a situation, and tell me if it sounds familiar.
 
@@ -73,11 +49,7 @@ That new hire is an AI agent. And here's the thing: the problem is not talent. T
 
 ### Slide 4 · My core belief (1 min)
 
-*On screen: the quote.*
-
 So this is the one idea I'd like you to remember from today.
-
-[Slow down. Say it, then pause for two seconds.]
 
 **The model matters less than the system around it.**
 
@@ -87,6 +59,8 @@ But if you build a good system around the model, a memory, a method, a way to ch
 
 That's what I have spent the last six months building and refining. Let me show you what it's made of.
 
+---
+
 ## Part 2 · The tools
 
 ### Slide 5 · Section divider (10 s)
@@ -95,23 +69,19 @@ So, what does a good system look like? Three pieces. And I promise, no jargon.
 
 ### Slide 6 · Three layers (2 min)
 
-*On screen: three stacked layers.*
+*On screen: three stacked layers. They appear one by one; each [→] is one click.*
 
 Remember our brilliant new hire with three bad habits? Each layer here fixes one of them.
 
-At the bottom, **Engram. The memory.** That fixes "it forgets".
+[→] At the bottom, **Engram. The memory.** That fixes "it forgets".
 
-In the middle, **Gentle AI. The playbook.** That fixes "it improvises".
+[→] In the middle, **Gentle AI. The playbook.** That fixes "it improvises".
 
-And on top, **Gentle Shell. The cockpit.** That's where I see the proof, so it fixes "done without proof".
+[→] And on top, **Gentle Shell. The cockpit.** That's where I see the proof, so it fixes "done without proof".
 
-And look at the bottom line. Underneath, I can plug in Claude, Codex, Cursor, Copilot. Whatever is best this month. **The model can change. The system stays.**
-
-One thing I want to be transparent about: these tools are open source, built by Gentleman Programming. I didn't invent them. What I bring is six months of configuring them, combining them, breaking them and learning how to get the best out of them every single day. The tools are available to anyone. The way of working is what makes the difference.
+[→] And look at the bottom line. Underneath, I can plug in Claude, Codex, Cursor, Copilot. Whatever is best this month. **The model can change. The system stays.**
 
 ### Slide 7 · Engram, the team's notebook (2 min)
-
-*On screen: three example notebook entries.*
 
 Let me make this concrete.
 

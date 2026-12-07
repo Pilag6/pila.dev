@@ -100,6 +100,9 @@ b{color:var(--ink);font-weight:600}
 .layer p{font-size:17px;color:var(--mute);line-height:1.45}
 .layer.base{background:transparent;border-style:dashed;grid-template-columns:56px 1fr}
 .layer.base p{color:var(--dim)}
+/* layers slide: the layer being talked about is highlighted */
+.layer.step{transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .5s}
+.layer.step.cur:not(.base){border-color:var(--mintln);box-shadow:0 0 36px rgba(76,224,192,.12)}
 
 /* app mock */
 .mock{background:#0d0d0f;border:1px solid var(--line2);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -339,6 +342,33 @@ b{color:var(--ink);font-weight:600}
 .slide.active .r:nth-child(4){animation-delay:.18s}.slide.active .r:nth-child(5){animation-delay:.24s}
 .slide.active .r:nth-child(6){animation-delay:.30s}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* engram slide: terminal-style memory log; rows stream in, then the search match lights up */
+.mem{background:#0d0d10;border:1px solid var(--line2);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:12.5px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.mem .m-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);font-size:11.5px;letter-spacing:.04em}
+.mem .m-bar i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.mem .m-bar span{margin-left:8px}
+.mem .m-q{display:flex;gap:8px;padding:14px 16px 10px;color:var(--ink2)}
+.mem .m-q b{color:var(--mint);font-weight:500}
+.mem .m-q em{margin-left:auto;font-style:normal;color:var(--dim)}
+.mem .m-row{padding:10px 16px 10px 14px;border-left:2px solid transparent}
+.mem .m-row+.m-row{border-top:1px solid var(--line)}
+.mem .m-h{display:flex;gap:9px;align-items:baseline;white-space:nowrap}
+.mem .m-id{color:#5aa9b8}
+.mem .m-ty{color:#e8b04a}
+.mem .m-t{color:var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mem .m-dt{margin-left:auto;padding-left:8px;color:var(--dim);font-style:italic}
+.mem .m-tag{margin-left:auto;padding:1px 7px;border:1px solid var(--mintln);border-radius:99px;color:var(--mint);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.mem .m-w{margin-top:4px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem .m-w::before{content:"## ";color:var(--dim)}
+.mem .m-w b{font-weight:500;color:var(--ink2)}
+.slide.active .mem .m-q,.slide.active .mem .m-row{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .mem .m-q{animation-delay:.25s}
+.slide.active .mem .m-row:nth-child(3){animation-delay:.45s}.slide.active .mem .m-row:nth-child(4){animation-delay:.57s}
+.slide.active .mem .m-row:nth-child(5){animation-delay:.69s}.slide.active .mem .m-row:nth-child(6){animation-delay:.81s}
+.slide.active .mem .m-row.m-hit{animation:up .5s .45s cubic-bezier(.2,.7,.2,1) both,memhit .6s 1.2s both}
+.slide.active .mem .m-row.m-hit .m-tag{animation:up .4s 1.3s both}
+@keyframes memhit{to{background:var(--mintbg);border-left-color:var(--mint)}}
+@media (prefers-reduced-motion: reduce){.slide.active .mem .m-q,.slide.active .mem .m-row,.slide.active .mem .m-tag{animation:none}.mem .m-row.m-hit{background:var(--mintbg);border-left-color:var(--mint)}}
 @media (prefers-reduced-motion: reduce){.slide.active .r{animation:none}}
 
 /* ---------- presenter UI ---------- */
@@ -387,6 +417,8 @@ b{color:var(--ink);font-weight:600}
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7M8 11h7"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375M6.003 5.125A3 3 0 0 0 6.401 6.5M3.477 10.896a4 4 0 0 1 .585-.396M19.938 10.5a4 4 0 0 1 .585.396M6 18a4 4 0 0 1-1.967-.516M19.967 17.484A4 4 0 0 1 18 18"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
   <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l2 2-2 2M12 13h4"/></symbol>
   <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
   <symbol id="i-forget" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.1-1.5 2.4M12 17h.01"/></symbol>
@@ -456,13 +488,13 @@ b{color:var(--ink);font-weight:600}
 <section class="slide" data-sec="02 · The tools">
   <div class="eyebrow r">The system at a glance</div>
   <h2 class="h md r">Three layers turn an AI agent<br>into a reliable teammate<span class="m">.</span></h2>
-  <div class="body"><div class="layers">
-    <div class="layer r"><div class="icon"><svg><use href="#i-screen"/></svg></div><div class="nm">Gentle Shell</div><div class="an">The cockpit</div><p>Where I see and steer everything: agents, changes, permissions, reviews.</p></div>
-    <div class="layer r"><div class="icon"><svg><use href="#i-map"/></svg></div><div class="nm">Gentle AI</div><div class="an">The playbook</div><p>The method every agent follows: how work is planned, sized and checked.</p></div>
-    <div class="layer r"><div class="icon"><svg><use href="#i-book"/></svg></div><div class="nm">Engram</div><div class="an">The memory</div><p>The team's notebook: what we decided and learned, kept across sessions.</p></div>
-    <div class="layer base r"><div class="icon"><svg><use href="#i-cpu"/></svg></div><p>On top of any AI model or agent: Claude Code, Codex, Cursor, Copilot and more. The model can change; the system stays.</p></div>
+  <!-- steps follow the script: Engram (1) → Gentle AI (2) → Gentle Shell (3) → any model (4) -->
+  <div class="body"><div class="layers" data-steps="4">
+    <div class="layer step" data-step="3"><div class="icon"><svg><use href="#i-screen"/></svg></div><div class="nm">Gentle Shell</div><div class="an">The cockpit</div><p>Where I see and steer everything: agents, changes, permissions, reviews.</p></div>
+    <div class="layer step" data-step="2"><div class="icon"><svg><use href="#i-robot"/></svg></div><div class="nm">Gentle AI</div><div class="an">The playbook</div><p>The method every agent follows: how work is planned, sized and checked.</p></div>
+    <div class="layer step" data-step="1"><div class="icon"><svg><use href="#i-brain"/></svg></div><div class="nm">Engram</div><div class="an">The memory</div><p>The team's notebook: what we decided and learned, kept across sessions.</p></div>
+    <div class="layer base step" data-step="4"><div class="icon"><svg><use href="#i-cpu"/></svg></div><p>On top of any AI model or agent: Claude Code, Codex, Cursor, Copilot and more. The model can change; the system stays.</p></div>
   </div></div>
-  <div class="credit">Open source · Gentleman Programming</div>
 </section>
 
 <!-- 07 ENGRAM -->
@@ -475,11 +507,14 @@ b{color:var(--ink);font-weight:600}
       <li><span>Agents <b>read it before asking</b>, so nobody explains the same thing twice.</span></li>
       <li><span>Work <b>picks up where it stopped</b>, even days later or on another machine.</span></li>
     </ul>
-    <div class="r" style="display:flex;flex-direction:column;gap:12px">
-      <div class="label mute" style="margin-bottom:4px">Example entries</div>
-      <div class="card" style="padding:18px 22px"><div class="label">Decision</div><p style="color:var(--ink2);margin-top:6px">Reviews list uses virtual scrolling above 200 items</p></div>
-      <div class="card" style="padding:18px 22px"><div class="label">Bug fixed</div><p style="color:var(--ink2);margin-top:6px">Date filter broke in non-UTC time zones; root cause and fix</p></div>
-      <div class="card" style="padding:18px 22px"><div class="label">Team rule</div><p style="color:var(--ink2);margin-top:6px">All new components meet WCAG AA before review</p></div>
+    <!-- memory log: an agent searches before building, the saved decision comes back as the match -->
+    <div class="mem r" aria-label="Example Engram memory entries">
+      <div class="m-bar"><i></i><i></i><i></i><span>engram · hotel-reviews</span></div>
+      <div class="m-q"><b>›</b> mem_search "long list performance"<em>1 match</em></div>
+      <div class="m-row m-hit"><div class="m-h"><span class="m-id">#812</span><span class="m-ty">[decision]</span><span class="m-t">Virtual scrolling above 200 items</span><span class="m-tag">match</span></div><div class="m-w"><b>Why</b> long review lists dropped frames on mid-range phones</div></div>
+      <div class="m-row"><div class="m-h"><span class="m-id">#797</span><span class="m-ty">[bugfix]</span><span class="m-t">Date filter broke in non-UTC time zones</span><span class="m-dt">Jun 03</span></div><div class="m-w"><b>Root cause</b> dates parsed as local time; normalised to UTC</div></div>
+      <div class="m-row"><div class="m-h"><span class="m-id">#764</span><span class="m-ty">[rule]</span><span class="m-t">New components meet WCAG AA before review</span><span class="m-dt">May 28</span></div><div class="m-w"><b>Rule</b> keyboard, screen reader and contrast are part of done</div></div>
+      <div class="m-row"><div class="m-h"><span class="m-id">#751</span><span class="m-ty">[session]</span><span class="m-t">Reviews summary card shipped</span><span class="m-dt">May 21</span></div><div class="m-w"><b>Next</b> reuse the server-prepared summary for amenities</div></div>
     </div>
   </div></div>
   <div class="credit">Local-first · shareable across the organization</div>
