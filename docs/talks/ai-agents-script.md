@@ -6,7 +6,7 @@
 
 Thank you for adapting this conversation. Honestly, it says a lot about trivago that you did.
 
-Let me start with a quick confession. I have been building software for more than fourteen years. And a while ago, I stopped writing code by hand. Not because I can't. Because I found something that works better.
+Let me start with a quick confession. I have been building software for more than fourteen years. And today, I rarely type code myself. Agents do the typing. I do the thinking: I decide what gets built, how it gets checked, and I review what ships. Not because I can't write it. Because I found something that works better.
 
 But I learned something on the way. Giving AI to engineers is easy. Getting reliable, high-quality software out of it, every day, is not. That is what today is about.
 
@@ -107,11 +107,11 @@ Two small details I love: it works with seventeen different AI agents, so we're 
 
 And this is the cockpit. This is an illustration of what I see while I work.
 
-Look at the four cards. One agent is exploring the code, and notice it says read-only: it can look, it cannot touch. Two agents are writing in parallel, one the component, one the tests. And the verifier is waiting. It will check the work when the writers are done, and it didn't write any of it.
+Look at the four cards. One agent is exploring the code, and notice it says read-only: it can look, it cannot touch. Two agents are writing in parallel, on two independent pieces: one the summary card, the other the summary prepared on the server. You'll see in a moment why there's a server part. Each one writes its own tests first. And the verifier is waiting. It will check the work when the writers are done, and it didn't write any of it.
 
 For each agent I see the tokens and the cost, live. So I always know what I'm spending, and why.
 
-And below, every change, line by line. Here the agent replaced a line that only took the first review's score with one that calculates the average. Small thing. But I see it, before anything is kept.
+And below, every change, line by line. Here the agent replaced a line that only took the first review's score with one that reads the average from the summary. Small thing. But I see it, before anything is kept.
 
 The feeling is like this: I'm not a person typing code anymore. I'm a pilot, with all the instruments in front of me. And that's exactly where an engineering lead should be.
 
@@ -167,7 +167,7 @@ Notice something: four of these five steps are about thinking, not typing. That'
 
 Step one. And the first thing I do is not open the code. It's this. A spec.
 
-The goal: travellers understand 500 reviews in five seconds. The constraints: it loads in under 1.2 seconds, it's accessible, and it works in thirty languages. Out of scope: writing or editing reviews. And done means: tests pass and it matches the agreed design.
+The goal: travellers get the gist of 500 reviews in five seconds. The constraints: it loads in under 1.2 seconds, it's accessible, with screen readers and keyboard, and it works in every language we support, including right-to-left ones like Arabic. Out of scope: writing or editing reviews. And done means: tests pass and it matches the agreed design.
 
 Why so precise? Because an AI agent will do exactly what you ask. If you're vague, it fills the gaps with guesses. Confident guesses.
 
@@ -189,7 +189,7 @@ It's like a hospital. If you come in with a cold, nobody orders an MRI. If you c
 
 The typo is a cold. Done directly, in minutes. No extra agents, no documents.
 
-The reviews summary is the chest pain. New component, data from an API, thirty languages. So it gets a written plan, split into small pieces.
+The reviews summary is the chest pain. New component, data from an API, every language we support. So it gets a written plan, split into small pieces.
 
 And this is not just common sense, it's measurable. A small fix done directly is about three times cheaper and four times faster than sending a whole team of agents. **Small stays small.** And the savings add up every single day.
 
@@ -209,21 +209,9 @@ Four questions, ten minutes. And we just avoided a slow feature, an accessibilit
 
 And until I approve it, the agents can only read. Not a single line of code changes. Because **a plan is the cheapest thing to fix.** Fixing it here costs a conversation. Fixing it in production costs a weekend.
 
-### Slide 16 · Agents build, tests prove (1 min 30 s)
+### Slide 16 · Gentle Design: options first, then build (2 min 30 s)
 
-Only now do we build.
-
-And we start with tests. Before the code exists, we write down what "working" means. For our summary: it never shows a score that isn't in the data. It works when a hotel has zero reviews. It works in right-to-left languages like Arabic.
-
-Why first? Because if you write the tests after the code, you just test what you built. If you write them first, you test what you wanted.
-
-Here, two agents work in parallel: one builds the component, one builds the tests. That makes sense because they're independent. But I don't add agents for fun. Every extra agent costs tokens. They need a reason.
-
-And the work comes in small pieces, about 400 lines each. Why? Because a 3,000 line change, nobody really reviews. People scroll and approve. 400 lines, a human can actually read and understand.
-
-### Slide 17 · Gentle Design: options first, then build (2 min 30 s)
-
-Now, we're a frontend team. So let's talk about the screen itself. This is Gentle Design, and honestly, it's my favourite part.
+The plan is approved. Now we build. And since we're a frontend team, building starts with the screen itself. This is Gentle Design, and honestly, it's my favourite part.
 
 First, the problem it solves. In most teams I've worked with, a designer makes a mockup, a developer builds it, and three weeks later someone puts them side by side and says "Hmm... that's not quite it." Lots of back and forth, and the design system slowly drifts.
 
@@ -235,9 +223,21 @@ Let me walk you through this picture.
 
 **Three: feedback on the design itself.** See the little orange pin? I clicked on the score and wrote "make the score bigger". Just like a comment in Figma. And the design gets updated.
 
-**Four: one click to build.** I pick option A and click "Implement". The agents build exactly that design in our real codebase, through the same process you just saw: plan, tests, review. And when it's done, "Compare with live app" puts the design and the real thing side by side.
+**Four: one click to build.** I pick option A and click "Implement". That hands exactly that design to the agents, together with the approved plan, and they build it in our real codebase. And when it's done, "Compare with live app" puts the design and the real thing side by side.
 
 **So what does that mean for a team?** Fewer rounds between design and development. Decisions made by looking at real options, not by imagining them. And a design system that's respected by default. For someone who has built design systems for years, that's the part that made me fall in love with this.
+
+### Slide 17 · Agents build, tests prove (1 min 30 s)
+
+So I clicked "Implement". Now the agents build.
+
+And we start with tests. Before the code exists, we write down what "working" means. For our summary: it never shows a score that isn't in the data. It works when a hotel has zero reviews. It works in right-to-left languages like Arabic.
+
+Why first? Because if you write the tests after the code, you just test what you built. If you write them first, you test what you wanted.
+
+Here, two agents work in parallel: one builds the card, the other builds the summary prepared on the server, the alternative we chose when we challenged the plan. Each one starts with its own tests. That makes sense because they're independent pieces. But I don't add agents for fun. Every extra agent costs tokens. They need a reason.
+
+And the work comes in small pieces, about 400 lines each. Why? Because a 3,000 line change, nobody really reviews. People scroll and approve. 400 lines, a human can actually read and understand.
 
 ### Slide 18 · What gets reviewed is exactly what ships (1 min 30 s)
 
@@ -256,6 +256,8 @@ So before any review, the exact version is frozen. Like taking a photo. All the 
 And how deep is that review? Remember the hospital: it depends on the risk.
 
 The button typo? Low risk. A quick check that everything is in place. Done.
+
+In between, a medium-risk change gets only the one question that matters most for it.
 
 Our reviews summary touches data that other teams use, and it shows travellers a score they'll trust when they decide where to sleep. That's high risk. So it gets all four questions, plus an independent reviewer that did not write a single line of it.
 
@@ -302,7 +304,7 @@ Passwords and secrets: off limits.
 
 **The autopilot flies. I make the decisions.**
 
-### Slide 22 · Spend tokens where the risk is (2 min)
+### Slide 22 · Spend tokens where the risk is (2 min 30 s)
 
 Let's talk about money for a second, because AI is not free.
 
@@ -310,7 +312,7 @@ The most common mistake I see is using the same heavy process for everything. It
 
 This system does the opposite. It spends tokens where the risk is.
 
-Small tasks, like our typo, are about three times cheaper when done directly. 
+You already saw the first one: small tasks, like our typo, are about three times cheaper when done directly. 
 Independent work running in parallel is more than two and a half times faster. 
 And the expensive, deep review only happens for high-risk changes, like our reviews summary.
 
@@ -320,6 +322,8 @@ The savings come from small, safe tasks.
 Risky changes still get the full review. 
 
 **Less waste, same rigor.**
+
+And to be fair, this is not magic. Agents still make mistakes, and they make them with confidence. That's exactly why the checks exist. Reviewing still costs human attention, that's why the pieces are small. And for a quick throwaway prototype, I skip most of this on purpose. The system doesn't replace judgment. It needs it.
 
 ---
 

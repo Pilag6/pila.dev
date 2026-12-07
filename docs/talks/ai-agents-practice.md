@@ -6,14 +6,14 @@ A 10 to 12 minute live demo that follows the same story as the talk: one feature
 
 A hotel page has 500 reviews. Nobody reads them all. Travellers want to know quickly: "Is this hotel good, and what do people say?"
 
-A product manager asks: "Can we show travellers the gist of a hotel's reviews in a few seconds?"
+A product manager asks: "Travellers don't read 500 reviews. Can we show them the gist of what people say about a hotel, in a few seconds?"
 
 The feature: a **reviews summary card** with an average score, a one-word rating and the points people mention most.
 
-The spec, in plain words:
+The spec, in plain words (the same one shown in the talk):
 
 - **Goal:** travellers get the gist of 500 reviews in five seconds.
-- **Constraints:** no impact on page load, accessible (screen readers and keyboard), works in every supported language, including right-to-left.
+- **Constraints:** loads in under 1.2 seconds, accessible (screen readers and keyboard), works in every supported language, including right-to-left.
 - **Out of scope:** writing or editing reviews.
 - **Done when:** tests pass and it matches the agreed design.
 
@@ -24,7 +24,7 @@ The spec, in plain words:
 - A small React + Vite app with a hotel page.
 - `reviews.json` with about 500 sample reviews (score, text, language), including some in Arabic.
 - An existing `RatingBadge` component for the agent to discover and reuse.
-- Tests set up (Vitest) and a minimal translation system.
+- Tests set up (Vitest) and a minimal translation system with a few languages, including Arabic (right-to-left).
 - A typo in the booking button: "Bok now".
 - Two or three decisions already saved in Engram, for example: "Scores always come from the data, never invented."
 - A branch with the finished feature, to switch to if the live build takes too long.
@@ -50,7 +50,7 @@ Feature: a card on the hotel page that summarises the hotel's
 reviews, so a traveller gets the gist in five seconds.
 
 Constraints:
-- No impact on page load
+- Loads in under 1.2 seconds
 - Accessible (screen readers and keyboard)
 - Works in all supported languages, including right-to-left
 
@@ -82,7 +82,14 @@ Still no changes to files.
 
 **Point out:** this is where my judgment shows. Read the answer out loud, correct one thing, and only then approve. A plan is the cheapest thing to fix.
 
-### Step 3 · Gentle Design (3 min)
+### Step 3 · Approve the plan and design the card (3 min)
+
+Same order as the talk: the plan is approved first, and building starts with the screen.
+
+```
+Approved, with these changes: [what you corrected in step 2].
+Don't build yet: first we design the card.
+```
 
 ```
 /gentle:design A card that sums up 500 hotel reviews in five seconds
@@ -91,18 +98,21 @@ Still no changes to files.
 **Point out:**
 - Several real HTML options, side by side, using our design tokens.
 - Leave a comment directly on an element, for example "make the score bigger".
-- Pick one option and implement it.
+- Pick one option. Don't implement it yet: that is the next step.
 
-### Step 4 · Approve, build and verify (2 min)
+### Step 4 · Build and verify (2 min)
+
+Click **Implement** on the chosen option. If your version has no button for it, ask:
 
 ```
-Approved, with these changes: [what you corrected in step 2].
-Go ahead and implement it, tests first.
+Implement the design option we picked, following the approved plan. Tests first.
 ```
 
 **Point out:**
 - The agent cards working, each with its tokens and cost.
-- Tests written before the code.
+- Tests written before the code, by the same agent that builds that piece.
+- Parallel agents only if the plan has independent pieces, each with its own tests. If one agent does it all, say so out loud: "parallel only when it pays".
+- If the review asks for your consent, read it out loud and answer it: that is a real "Needs your decision".
 - Every change, line by line, in Gentle Changes.
 - The review runs on a frozen change and ends in "Ready" or "Needs your decision".
 
@@ -119,6 +129,9 @@ Ask the agent to save the key decision, for example: "On mobile, use the summary
 - [ ] Rehearse the full demo two or three times.
 - [ ] Use Normal permission mode, never YOLO.
 - [ ] Don't promise a specific agent question; comment on whatever it asks.
-- [ ] Check the exact command names in your installed version.
+- [ ] Check the exact command names in your installed version, including whether Gentle Design has an Implement button.
+- [ ] Confirm the "17 AI agents" count (slide 8) against your installed Gentle AI version.
+- [ ] Know where the cost and time numbers on slides 14 and 22 come from; you will be asked.
+- [ ] Rehearse the review consent prompt so it does not surprise you live.
 - [ ] Keep the finished branch and the backup video ready.
 - [ ] Check the network and model quota before the call.

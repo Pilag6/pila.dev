@@ -547,10 +547,10 @@ b{color:var(--ink);font-weight:600}
       <div class="bar"><i></i><i></i><i></i><span>gentle-shell · reviews-summary</span></div>
       <div class="in">
         <div class="agent"><div class="top"><span>Explorer</span><em>read-only</em></div><div class="st">Mapping the reviews module</div><div class="meter"><b style="width:100%"></b></div></div>
-        <div class="agent"><div class="top"><span>Writer A</span><em>editing</em></div><div class="st">Summary card component</div><div class="meter"><b style="width:62%"></b></div></div>
-        <div class="agent"><div class="top"><span>Writer B</span><em>editing</em></div><div class="st">Tests for the summary</div><div class="meter"><b style="width:45%"></b></div></div>
+        <div class="agent"><div class="top"><span>Writer A</span><em>editing</em></div><div class="st">Card component + tests</div><div class="meter"><b style="width:62%"></b></div></div>
+        <div class="agent"><div class="top"><span>Writer B</span><em>editing</em></div><div class="st">Server summary + tests</div><div class="meter"><b style="width:45%"></b></div></div>
         <div class="agent"><div class="top"><span>Verifier</span><em>waiting</em></div><div class="st">Independent check</div><div class="meter"><b style="width:8%"></b></div></div>
-        <div class="diff"><span class="c">ReviewSummary.tsx</span><br><span class="a">+ const score = useAverageScore(reviews)</span><br><span class="r">- const score = reviews[0].score</span></div>
+        <div class="diff"><span class="c">ReviewSummary.tsx</span><br><span class="a">+ const score = summary.averageScore</span><br><span class="r">- const score = reviews[0].score</span></div>
         <div class="status"><span class="dot">●</span> Checking · 3 agents active · permissions: normal</div>
       </div>
     </div>
@@ -609,7 +609,7 @@ b{color:var(--ink);font-weight:600}
     <div class="spec r">
       <div class="hd"><span class="tt">Hotel reviews summary</span><span class="label">Spec</span></div>
       <div class="f"><span>Goal</span>Show travellers the gist of 500 reviews in five seconds</div>
-      <div class="f"><span>Constraints</span>Loads under 1.2 s, accessible, works in 30 languages</div>
+      <div class="f"><span>Constraints</span>Loads under 1.2 s, accessible, every supported language (incl. right-to-left)</div>
       <div class="f"><span>Out of scope</span>Writing or editing reviews</div>
       <div class="f"><span>Done when</span>Tests pass and it matches the agreed design</div>
     </div>
@@ -646,20 +646,9 @@ b{color:var(--ink);font-weight:600}
   <p class="sub step" data-step="5" style="margin-top:22px;font-size:19px">Only then do I approve it. <span style="color:var(--mint)">A plan is the cheapest thing to fix.</span></p></div>
 </section>
 
-<!-- 15 BUILD -->
+<!-- 15 GENTLE DESIGN -->
 <section class="slide" data-sec="03 · How I work · Build">
-  <div class="eyebrow r">Step 03 · Build</div>
-  <h2 class="h r">Agents build. Tests prove<span class="m">.</span></h2>
-  <div class="body"><div class="g3">
-    <div class="card r"><div class="icon"><svg><use href="#i-test"/></svg></div><h3>Tests first</h3><p>We define what "working" means before writing the code.</p></div>
-    <div class="card r"><div class="icon"><svg><use href="#i-split"/></svg></div><h3>Parallel only when it pays</h3><p>Extra agents only for a clear reason, like two independent parts.</p></div>
-    <div class="card r"><div class="icon"><svg><use href="#i-slices"/></svg></div><h3>Small, reviewable pieces</h3><p>About 400 lines each, so a person can actually review them.</p></div>
-  </div></div>
-</section>
-
-<!-- 16 GENTLE DESIGN -->
-<section class="slide" data-sec="03 · How I work · Build">
-  <div class="eyebrow r">Step 03 · Build · Gentle Design</div>
+  <div class="eyebrow r">Step 03 · Build · Design first</div>
   <h2 class="h md r">The AI designs options first,<br>then builds the one we pick<span class="m">.</span></h2>
   <div class="body" style="margin-top:28px"><div style="display:grid;grid-template-columns:1.6fr 1fr;gap:36px;align-items:center">
     <div class="mock canvas r">
@@ -698,10 +687,21 @@ b{color:var(--ink);font-weight:600}
       <li><span><b>One sentence brief.</b> "A card that sums up 500 reviews in five seconds."</span></li>
       <li><span><b>Real options, side by side.</b> Several working HTML designs, using our own colours, type and spacing.</span></li>
       <li><span><b>Feedback on the design itself.</b> I click any element and comment, like in Figma.</span></li>
-      <li><span><b>One click to build.</b> The chosen design goes to the agents, who build it in our real codebase. Then I compare it with the live app.</span></li>
+      <li><span><b>One click to build.</b> The chosen design goes to the agents with the approved plan, and they build it in our real codebase. Then I compare it with the live app.</span></li>
     </ol>
   </div></div>
   <div class="credit">Gentle Design · illustrative view</div>
+</section>
+
+<!-- 16 BUILD -->
+<section class="slide" data-sec="03 · How I work · Build">
+  <div class="eyebrow r">Step 03 · Build</div>
+  <h2 class="h r">Agents build. Tests prove<span class="m">.</span></h2>
+  <div class="body"><div class="g3">
+    <div class="card r"><div class="icon"><svg><use href="#i-test"/></svg></div><h3>Tests first</h3><p>We define what "working" means before writing the code.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-split"/></svg></div><h3>Parallel only when it pays</h3><p>Extra agents only for independent parts, each with its own tests.</p></div>
+    <div class="card r"><div class="icon"><svg><use href="#i-slices"/></svg></div><h3>Small, reviewable pieces</h3><p>About 400 lines each, so a person can actually review them.</p></div>
+  </div></div>
 </section>
 
 <!-- 17 FROZEN -->
